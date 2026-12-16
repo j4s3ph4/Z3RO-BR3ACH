@@ -123,13 +123,12 @@ struct App {
     feedback: String,
     daily: bool,
     should_quit: bool,
-    dirty: bool,
     save_on_exit: bool,
 }
 #[derive(PartialEq)]
 enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
 impl App {
-    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, dirty:false, save_on_exit:false } }
+    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
         self.daily = daily;
         self.question_index = 0;
@@ -147,7 +146,6 @@ impl App {
         } else {
             self.feedback = format!("REVIEW  //  Best answer: {}. {}", question.choices[question.correct], question.lesson);
         }
-        self.dirty = true;
         if self.question_index == 0 { self.question_index = 1; }
         else {
             self.profile.missions += 1;
