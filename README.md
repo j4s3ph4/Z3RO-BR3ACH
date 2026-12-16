@@ -1,6 +1,6 @@
 # Z3RO-BR3ACH — Grayman Ultimate
 
-**A professional, offline-first Rust terminal training game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
+**An offline-first Rust terminal campaign game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
 
 > Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
 
@@ -16,6 +16,8 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 
 ### Features
 
+- Playable top-down exploration campaign with a tile map, collision, world objects, inventory, NPC rescue objective and mission completion.
+- WASD / arrow-key movement and contextual interaction; progress and world state are stored in the encrypted operator profile.
 - Interactive terminal UI with keyboard navigation and mission debriefs.
 - Three-season campaign framework, with six story chapters per season planned, alongside four training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
@@ -71,7 +73,9 @@ cargo run --release
 
 - Up / Down: navigate menus.
 - Enter: select.
-- 1 / 2 / 3: answer a scenario.
+- WASD / Arrow keys: move around the campaign map.
+- E / Enter: interact with radios, supplies, civilians and exits.
+- 1 / 2 / 3: answer optional training scenarios.
 - Esc: return.
 - Q: quit from headquarters.
 
