@@ -160,7 +160,11 @@ class Vault:
         HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
         fd, temp_name = tempfile.mkstemp(prefix=".save-", dir=HOME)
         try:
-            os.fchmod(fd, 0o600)
+            if hasattr(os, "fchmod"):
+                try:
+                    os.fchmod(fd, 0o600)
+                except OSError:
+                    pass
             with os.fdopen(fd, "wb") as stream:
                 stream.write(b"ZB01" + salt + nonce + encrypted)
                 stream.flush()
