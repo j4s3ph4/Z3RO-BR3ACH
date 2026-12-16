@@ -206,7 +206,7 @@ fn save_profile(profile: &Profile, path: &PathBuf, pass: &str) -> Result<()> {
     let mut salt = [0u8;16]; let mut nonce = [0u8;24];
     OsRng.fill_bytes(&mut salt); OsRng.fill_bytes(&mut nonce);
     let mut key = [0u8;32];
-    Argon2::default().hash_password_into(pass.as_bytes(), &salt, &mut key).context("key derivation failed")?;
+    Argon2::default().hash_password_into(pass.as_bytes(), &salt, &mut key).map_err(|e| anyhow!("key derivation failed: {e:?}"))?;
     let cipher = XChaCha20Poly1305::new_from_slice(&key).map_err(|_| anyhow!("invalid encryption key"))?;
     let plain = serde_json::to_vec(profile)?;
     let encrypted = cipher.encrypt(XNonce::from_slice(&nonce), plain.as_ref()).map_err(|_| anyhow!("encryption failed"))?;
@@ -226,7 +226,7 @@ fn load_profile(path: &PathBuf, pass: &str) -> Result<Profile> {
     if bytes.len() < 44 || &bytes[..4] != b"ZB01" { return Err(anyhow!("Invalid vault format")); }
     let salt = &bytes[4..20]; let nonce = &bytes[20..44]; let encrypted = &bytes[44..];
     let mut key = [0u8;32];
-    Argon2::default().hash_password_into(pass.as_bytes(), salt, &mut key).context("key derivation failed")?;
+    Argon2::default().hash_password_into(pass.as_bytes(), salt, &mut key).map_err(|e| anyhow!("key derivation failed: {e:?}"))?;
     let cipher = XChaCha20Poly1305::new_from_slice(&key).map_err(|_| anyhow!("invalid encryption key"))?;
     let plain = cipher.decrypt(XNonce::from_slice(nonce), encrypted).map_err(|_| anyhow!("Wrong passphrase or damaged vault"))?;
     key.fill(0);
