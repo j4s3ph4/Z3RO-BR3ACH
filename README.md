@@ -23,6 +23,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
 - Defensive tool labs: Nmap, Ghidra, Wireshark, tcpdump, Semgrep, Trivy, OpenSSL, OWASP ZAP, SHA-256 utilities and YARA.
 - Military-inspired command-and-support curriculum: incident reporting, logistics accountability, safe medical handover, duty of care and after-action review.
+- Playable offline SOC incident simulation with staged alert validation, simulated endpoint containment, evidence preservation, scoring and after-action closure; no live network actions.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
 - Offline-first operation: no account, telemetry, network connection or background service.
@@ -73,6 +74,9 @@ cargo run --release
 
 ## Controls
 
+- Headquarters: select **SOC // simulated incident response** to start the local incident exercise.
+- SOC: 1 validate alert, 2 contain simulated endpoint, 3 preserve evidence, 4 close incident; R restarts after completion.
+
 - Up / Down: navigate menus.
 - Enter: select.
 - WASD / Arrow keys: move around the campaign map.
@@ -100,7 +104,7 @@ The optional **Authorized security labs** track introduces tools as defensive le
 - **Nmap:** practice service inventory against `127.0.0.1` (your own loopback interface). Keep scans limited to systems you own or have explicit written authorization to assess. Do not scan public ranges or third-party networks as part of the game.
 - **Ghidra:** import a supplied benign training binary into an isolated project and perform static inspection. Record hashes, strings, functions, tool version and uncertainty. Do not execute unknown samples on your everyday device.
 
-The game does not execute these tools, capture traffic or launch scans itself. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation. Keep all testing within systems and data you own or are explicitly authorized to assess.
+The game does not execute these tools, capture traffic or launch scans itself. The SOC exercise is a deterministic local simulation and does not connect to a SIEM, endpoint, network or external service. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation. Keep all testing within systems and data you own or are explicitly authorized to assess.
 
 ## Profile vault
 
