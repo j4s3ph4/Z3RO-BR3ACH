@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+mod game;
+use game::GameState;
 use anyhow::{anyhow, Context, Result};
 use argon2::Argon2;
 use chacha20poly1305::{
@@ -29,7 +31,7 @@ use std::{
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const MENU: &[&str] = &[
-    "Resume campaign",
+    "PLAY CAMPAIGN // VESPER STATION",
     "Training modules",
     "Daily challenge",
     "Operator profile",
@@ -53,12 +55,14 @@ struct Profile {
     streak: u64,
     last_daily: String,
     awards: Vec<String>,
+    #[serde(default)]
+    game: GameState,
 }
 impl Default for Profile {
     fn default() -> Self {
         Self { codename: "GHOST".into(), xp: 0, level: 1, rank: "RECRUIT".into(),
             heat: 0, campaign: 0, missions: 0, completed: 0, streak: 0,
-            last_daily: String::new(), awards: vec![] }
+            last_daily: String::new(), awards: vec![], game: GameState::default() }
     }
 }
 impl Profile {
@@ -173,7 +177,7 @@ struct App {
     save_on_exit: bool,
 }
 #[derive(Clone, Copy, PartialEq)]
-enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
+enum Screen { Home, Tracks, Mission, Game, Profile, Board, ConfirmWipe, Done }
 impl App {
     fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, mission_index:0, campaign_mode:false, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
@@ -315,6 +319,32 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             ];
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" FIELD EXERCISE ")),chunks[1]);
         }
+        Screen::Game => {
+            let g=&app.profile.game;
+            let mut lines=vec![
+                Line::from(Span::styled("ASHES ON THE BORDER // VESPER STATION",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
+                Line::from("Explore the station. Restore communications. Get the evacuee to safety."),
+                Line::from(""),
+            ];
+            for y in 0..GameState::HEIGHT {
+                let mut row=String::from("  ");
+                for x in 0..GameState::WIDTH {
+                    let ch=if x==g.x && y==g.y {'@'} else {g.tile(x,y)};
+                    row.push(ch);
+                    row.push(' ');
+                }
+                lines.push(Line::from(row));
+            }
+            lines.push(Line::from(""));
+            lines.push(Line::from("LEGEND  @ YOU   # WALL   R RADIO   S SUPPLIES   C CIVILIAN   E EXIT"));
+            lines.push(Line::from(format!("INVENTORY // {}     ALERT // {}%",g.inventory(),g.alert)));
+            lines.push(Line::from(g.objective()));
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(g.message.clone(),Style::default().fg(Color::Yellow))));
+            lines.push(Line::from(""));
+            lines.push(Line::from("WASD / ARROWS MOVE   E / ENTER INTERACT   ESC HQ"));
+            frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" FIELD OPERATIONS // PLAYABLE PROTOTYPE ")),chunks[1]);
+        }
         Screen::Profile => {
             let p=&app.profile;
             let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/18\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
@@ -327,7 +357,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
         Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/18\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
     }
-    let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   1-3 Answer   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
+    let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   WASD Move   E Interact   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
     frame.render_widget(footer,chunks[2]);
 }
 fn run_tui(mut app: App) -> Result<App> {
@@ -348,7 +378,7 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Up => app.selected=app.selected.saturating_sub(1),
                             KeyCode::Down => app.selected=(app.selected+1).min(MENU.len()-1),
                             KeyCode::Enter => match app.selected {
-                                0 => { if app.profile.campaign>=18 {app.profile.campaign=0;} app.begin_mission(false); }
+                                0 => { app.screen=Screen::Game; if app.profile.game.completed { app.profile.game=GameState::default(); } }
                                 1 => {app.screen=Screen::Tracks;app.selected=0;}
                                 2 => app.begin_mission(true),
                                 3 => app.screen=Screen::Profile,
@@ -365,6 +395,24 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Down=>app.selected=(app.selected+1).min(TRACKS.len()-1),
                             KeyCode::Enter=>{let track=app.selected; let all=missions(); let found=all.iter().position(|m|m.track==track).unwrap_or(0); app.begin_training(found);},
                             KeyCode::Esc=>{app.screen=Screen::Home;app.selected=0;},
+                            _=>{}
+                        },
+                        Screen::Game => match key.code {
+                            KeyCode::Up | KeyCode::Char('w') => app.profile.game.move_player(0,-1),
+                            KeyCode::Down | KeyCode::Char('s') => app.profile.game.move_player(0,1),
+                            KeyCode::Left | KeyCode::Char('a') => app.profile.game.move_player(-1,0),
+                            KeyCode::Right | KeyCode::Char('d') => app.profile.game.move_player(1,0),
+                            KeyCode::Char('e') | KeyCode::Enter => {
+                                let was_complete=app.profile.game.completed;
+                                app.profile.game.interact();
+                                if !was_complete && app.profile.game.completed {
+                                    app.profile.award(150);
+                                    app.profile.completed=app.profile.completed.saturating_add(1);
+                                    app.profile.campaign=app.profile.campaign.max(1);
+                                    app.profile.awards.push("VESPER RESCUE".into());
+                                }
+                            },
+                            KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
                             _=>{}
                         },
                         Screen::Mission => match key.code {
