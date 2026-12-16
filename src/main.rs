@@ -34,7 +34,7 @@ const MENU: &[&str] = &[
     "Training modules",
     "Daily challenge",
     "Operator profile",
-    "Local leaderboard",
+    "Operator scorecard",
     "Save & exit",
     "Panic wipe local data",
     "Quit without saving",
@@ -172,7 +172,7 @@ impl App {
                 self.profile.award(if self.daily { 120 } else { 75 });
                 self.profile.completed += 1;
                 self.profile.streak += 1;
-                if !self.daily {
+                if self.campaign_mode {
                     self.profile.campaign += 1;
                     if self.profile.campaign == list.len() && !self.profile.awards.iter().any(|a| a == "GHOST PROTOCOL") {
                         self.profile.award(500);
@@ -277,7 +277,7 @@ fn draw(frame: &mut Frame, app: &App) {
         }
         Screen::Board => {
             let s=format!("LOCAL SCOREBOARD\n\n{}  //  {} XP\n\nThis installation stores only your current operator profile.\nOnline rankings are intentionally not used.",app.profile.codename,app.profile.xp);
-            frame.render_widget(Paragraph::new(s).alignment(Alignment::Left).block(Block::default().borders(Borders::ALL).title(" LEADERBOARD ")),chunks[1]);
+            frame.render_widget(Paragraph::new(s).alignment(Alignment::Left).block(Block::default().borders(Borders::ALL).title(" OPERATOR SCORECARD ")),chunks[1]);
         }
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
         Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/10\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
