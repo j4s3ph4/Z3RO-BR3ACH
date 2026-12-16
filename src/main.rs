@@ -32,8 +32,8 @@ use std::{
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const MENU: &[&str] = &[
     "PLAY CAMPAIGN // VESPER STATION",
-    "Training modules",
-    "Daily challenge",
+    "Classroom // optional knowledge checks",
+    "Daily field challenge",
     "Operator profile",
     "Operator scorecard",
     "Save & exit",
@@ -348,7 +348,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         }
         Screen::Profile => {
             let p=&app.profile;
-            let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/18\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
+            let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/5\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
             frame.render_widget(Paragraph::new(s).block(Block::default().borders(Borders::ALL).title(" OPERATOR DOSSIER ")),chunks[1]);
         }
         Screen::Board => {
