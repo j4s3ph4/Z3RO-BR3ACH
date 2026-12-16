@@ -3,6 +3,17 @@ use serde::{Deserialize, Serialize};
 fn default_zero() -> u8 { 0 }
 
 #[derive(Clone, Serialize, Deserialize)]
+pub struct IncidentRecord {
+    pub title: String,
+    pub severity: String,
+    pub role: String,
+    pub score: u16,
+    pub confidence: u8,
+    pub evidence: u8,
+    pub contained: bool,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
 pub struct SocState {
     pub step: u8,
     pub score: u16,
@@ -15,6 +26,10 @@ pub struct SocState {
     pub incident_index: u8,
     #[serde(default = "default_zero")]
     pub role: u8,
+    #[serde(default)]
+    pub history: Vec<IncidentRecord>,
+    #[serde(default)]
+    pub incident_score_start: u16,
 }
 const INCIDENTS: [(&str, &str); 3] = [
     ("UNUSUAL OUTBOUND ACTIVITY", "MEDIUM"),
@@ -26,7 +41,7 @@ impl Default for SocState {
         Self {
             step: 0, score: 0, confidence: 0, evidence: 0, contained: false, resolved: false,
             log: vec!["ALERT // Synthetic training telemetry queued for review.".into()],
-            incident_index: 0, role: 0,
+            incident_index: 0, role: 0, history: Vec::new(), incident_score_start: 0,
         }
     }
 }
@@ -37,6 +52,25 @@ impl SocState {
         match self.role { 1 => "RESPONSE COORDINATOR", 2 => "EVIDENCE CUSTODIAN", _ => "INCIDENT ANALYST" }
     }
     pub fn set_role(&mut self, role: u8) { if role <= 2 { self.role = role; } }
+    pub fn average_incident_score(&self) -> u16 {
+        if self.history.is_empty() { 0 } else {
+            self.history.iter().map(|record| u32::from(record.score)).sum::<u32>()
+                .checked_div(self.history.len() as u32).unwrap_or(0) as u16
+        }
+    }
+    fn record_incident(&mut self) {
+        self.history.push(IncidentRecord {
+            title: self.incident_title().to_string(),
+            severity: self.severity().to_string(),
+            role: self.role_name().to_string(),
+            score: self.score.saturating_sub(self.incident_score_start),
+            confidence: self.confidence,
+            evidence: self.evidence,
+            contained: self.contained,
+        });
+        if self.history.len() > 20 { self.history.remove(0); }
+        self.incident_score_start = self.score;
+    }
     pub fn act(&mut self, action: usize) {
         if self.resolved { return; }
         match action {
@@ -60,6 +94,7 @@ impl SocState {
             }
             3 if self.step == 3 => {
                 self.score = self.score.saturating_add(25);
+                self.record_incident();
                 self.log.push("REVIEW // Recovery owner, impact summary and lessons recorded.".into());
                 if self.incident_index + 1 >= INCIDENTS.len() as u8 {
                     self.resolved = true;
@@ -100,6 +135,9 @@ mod tests {
         assert!(s.resolved);
         assert_eq!(s.score, 300);
         assert_eq!(s.evidence, 100);
+        assert_eq!(s.history.len(), 3);
+        assert!(s.history.iter().all(|record| record.score == 100 && record.contained));
+        assert_eq!(s.average_incident_score(), 100);
     }
     #[test]
     fn resolved_campaign_cannot_be_scored_again() {
@@ -107,6 +145,13 @@ mod tests {
         complete_campaign(&mut s);
         s.act(3);
         assert_eq!(s.score, 300);
+    }
+    #[test]
+    fn legacy_soc_profile_defaults_history_safely() {
+        let old = r#"{\"step\":0,\"score\":0,\"confidence\":0,\"evidence\":0,\"contained\":false,\"resolved\":false,\"log\":[]}"#;
+        let state: SocState = serde_json::from_str(old).expect("legacy SOC profile should load");
+        assert!(state.history.is_empty());
+        assert_eq!(state.average_incident_score(), 0);
     }
     #[test]
     fn role_selection_is_bounded() {
