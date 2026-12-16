@@ -25,10 +25,10 @@ use ratatui::{
 };
 use serde::{Deserialize, Serialize};
 use std::{
-    fs::{self, File},
+    fs::{self, File, OpenOptions},
     io::{self, Write},
     path::PathBuf,
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -298,6 +298,34 @@ fn data_paths() -> Result<(PathBuf, PathBuf)> {
     let dir = dirs.data_dir().to_path_buf();
     Ok((dir.join("profile.vault"), dir.join("leaderboard.json")))
 }
+fn export_soc_report(soc: &SocState) -> Result<PathBuf> {
+    if !soc.resolved {
+        return Err(anyhow!("Complete the simulated three-incident campaign before exporting a report"));
+    }
+    let dirs = ProjectDirs::from("studio", "f4lkN", "Z3RO-BR3ACH")
+        .ok_or_else(|| anyhow!("Could not determine a local data directory"))?;
+    let dir = dirs.data_dir();
+    fs::create_dir_all(dir)?;
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    let path = dir.join(format!("soc-after-action-{timestamp}.json"));
+    let report = serde_json::json!({
+        "report_type": "Z3RO-BR3ACH simulated SOC after-action report",
+        "training_only": true,
+        "generated_unix_seconds": timestamp,
+        "total_score": soc.score,
+        "average_incident_score": soc.average_incident_score(),
+        "incidents": soc.history,
+    });
+    let bytes = serde_json::to_vec_pretty(&report)?;
+    let mut file = OpenOptions::new().write(true).create_new(true).open(&path)
+        .context("Could not create a new after-action report without overwriting an existing file")?;
+    file.write_all(&bytes)?;
+    file.sync_all()?;
+    Ok(path)
+}
 fn save_profile(profile: &Profile, path: &PathBuf, pass: &str) -> Result<()> {
     let mut salt = [0u8;16]; let mut nonce = [0u8;24];
     OsRng.fill_bytes(&mut salt); OsRng.fill_bytes(&mut nonce);
@@ -397,11 +425,11 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             let s = &app.profile.soc;
             let status = if s.resolved { "INCIDENT CLOSED // AFTER-ACTION REVIEW COMPLETE" } else { "INCIDENT ACTIVE // TRAINING SIMULATION ONLY" };
             let stage = ["1. Validate alert against the approved baseline","2. Isolate the simulated lab endpoint","3. Preserve timeline and evidence hashes","4. Close incident and assign lessons"];
-            let mut lines = vec![Line::from(Span::styled("SOC // VESPER TRAINING CELL",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),Line::from(status),Line::from(format!("INCIDENT {}/3 // {} // SEVERITY {}",s.incident_index+1,s.incident_title(),s.severity())),Line::from(format!("ROLE {}   SCORE {} / 300   CONFIDENCE {}%   EVIDENCE {}%   CONTAINED {}",s.role_name(),s.score,s.confidence,s.evidence,if s.contained{"YES"}else{"NO"})),Line::from(format!("RECENT HISTORY {} / 20   AVG INCIDENT SCORE {}/100",s.history.len(),s.average_incident_score())),Line::from("")];
+            let mut lines = vec![Line::from(Span::styled("SOC // VESPER TRAINING CELL",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),Line::from(status),Line::from(format!("INCIDENT {}/3 // {} // SEVERITY {}",s.incident_index+1,s.incident_title(),s.severity())),Line::from(format!("ROLE {}   SCORE {} / 300   CONFIDENCE {}%   EVIDENCE {}%   CONTAINED {}",s.role_name(),s.score,s.confidence,s.evidence,if s.contained{"YES"}else{"NO"})),Line::from(format!("RECENT HISTORY {} / 20   AVG INCIDENT SCORE {}/100",s.history.len(),s.average_incident_score())),Line::from(app.feedback.as_str()),Line::from("")];
             for (i,item) in stage.iter().enumerate() { lines.push(Line::from(format!("{}{}",if s.step as usize==i && !s.resolved { "▶ " } else { "  " },item))); }
             lines.push(Line::from("")); lines.push(Line::from("EVENT LOG:"));
             for item in s.log.iter().rev().take(5).rev() { lines.push(Line::from(item.as_str())); }
-            lines.push(Line::from("")); lines.push(Line::from(if s.resolved { "R restart campaign  |  ESC headquarters" } else { "1 validate  2 contain  3 preserve  4 review  |  5 analyst  6 coordinator  7 custodian  |  ESC HQ" }));
+            lines.push(Line::from("")); lines.push(Line::from(if s.resolved { "E export report  |  R restart campaign  |  ESC headquarters" } else { "1 validate  2 contain  3 preserve  4 review  |  5 analyst  6 coordinator  7 custodian  |  ESC HQ" }));
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" SIMULATED SECURITY OPERATIONS CENTER ")),chunks[1]);
         }
         Screen::Profile => {
@@ -493,6 +521,12 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Char('5') => app.profile.soc.set_role(0),
                             KeyCode::Char('6') => app.profile.soc.set_role(1),
                             KeyCode::Char('7') => app.profile.soc.set_role(2),
+                            KeyCode::Char('e')|KeyCode::Char('E') if app.profile.soc.resolved => {
+                                match export_soc_report(&app.profile.soc) {
+                                    Ok(path) => app.feedback = format!("REPORT EXPORTED // {}", path.display()),
+                                    Err(error) => app.feedback = format!("EXPORT FAILED // {error}"),
+                                }
+                            },
                             KeyCode::Char('r')|KeyCode::Char('R') if app.profile.soc.resolved => app.profile.soc.reset(),
                             KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
                             _ => {}
