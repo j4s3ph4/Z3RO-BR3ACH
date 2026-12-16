@@ -228,7 +228,7 @@ impl GameState {
             } else {
                 for x in left..=right_edge {
                     if x == left || x == right_edge { canvas[y][x] = if (x + y) % 2 == 0 { '/' } else { '\\' }; }
-                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if (x - cx).abs_diff(0) % 7 == 0 { '.' } else { '·' }; }
+                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if x.abs_diff(cx) % 7 == 0 { '.' } else { '·' }; }
                 }
             }
         }
@@ -272,6 +272,17 @@ impl GameState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pseudo_3d_view_respects_requested_dimensions_and_facing() {
+        let mut game = GameState::default();
+        let north = game.render_view(48, 16);
+        assert_eq!(north.len(), 16);
+        assert!(north.iter().all(|row| row.chars().count() == 48));
+        game.move_player(1, 0);
+        let east = game.render_view(48, 16);
+        assert!(east[1].contains("EAST"));
+    }
 
     #[test]
     fn player_cannot_walk_through_walls() {
