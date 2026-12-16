@@ -397,11 +397,11 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             let s = &app.profile.soc;
             let status = if s.resolved { "INCIDENT CLOSED // AFTER-ACTION REVIEW COMPLETE" } else { "INCIDENT ACTIVE // TRAINING SIMULATION ONLY" };
             let stage = ["1. Validate alert against the approved baseline","2. Isolate the simulated lab endpoint","3. Preserve timeline and evidence hashes","4. Close incident and assign lessons"];
-            let mut lines = vec![Line::from(Span::styled("SOC // VESPER TRAINING CELL",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),Line::from(status),Line::from(format!("SCORE {} / 100   CONFIDENCE {}%   EVIDENCE {}%   CONTAINED {}",s.score,s.confidence,s.evidence,if s.contained{"YES"}else{"NO"})),Line::from("")];
+            let mut lines = vec![Line::from(Span::styled("SOC // VESPER TRAINING CELL",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),Line::from(status),Line::from(format!("INCIDENT {}/3 // {} // SEVERITY {}",s.incident_index+1,s.incident_title(),s.severity())),Line::from(format!("ROLE {}   SCORE {} / 300   CONFIDENCE {}%   EVIDENCE {}%   CONTAINED {}",s.role_name(),s.score,s.confidence,s.evidence,if s.contained{"YES"}else{"NO"})),Line::from("")];
             for (i,item) in stage.iter().enumerate() { lines.push(Line::from(format!("{}{}",if s.step as usize==i && !s.resolved { "▶ " } else { "  " },item))); }
             lines.push(Line::from("")); lines.push(Line::from("EVENT LOG:"));
             for item in s.log.iter().rev().take(5).rev() { lines.push(Line::from(item.as_str())); }
-            lines.push(Line::from("")); lines.push(Line::from(if s.resolved { "R restart scenario  |  ESC headquarters" } else { "1 validate  2 contain  3 preserve  4 close  |  ESC headquarters" }));
+            lines.push(Line::from("")); lines.push(Line::from(if s.resolved { "R restart campaign  |  ESC headquarters" } else { "1 validate  2 contain  3 preserve  4 review  |  5 analyst  6 coordinator  7 custodian  |  ESC HQ" }));
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" SIMULATED SECURITY OPERATIONS CENTER ")),chunks[1]);
         }
         Screen::Profile => {
@@ -490,6 +490,9 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Char('2') => app.profile.soc.act(1),
                             KeyCode::Char('3') => app.profile.soc.act(2),
                             KeyCode::Char('4') => app.profile.soc.act(3),
+                            KeyCode::Char('5') => app.profile.soc.set_role(0),
+                            KeyCode::Char('6') => app.profile.soc.set_role(1),
+                            KeyCode::Char('7') => app.profile.soc.set_role(2),
                             KeyCode::Char('r')|KeyCode::Char('R') if app.profile.soc.resolved => app.profile.soc.reset(),
                             KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
                             _ => {}
