@@ -322,8 +322,8 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         Screen::Game => {
             let g=&app.profile.game;
             let mut lines=vec![
-                Line::from(Span::styled("ASHES ON THE BORDER // VESPER STATION",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
-                Line::from("Explore the station. Restore communications. Get the evacuee to safety."),
+                Line::from(Span::styled(g.title(),Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
+                Line::from(g.lesson()),
                 Line::from(""),
             ];
             for y in 0..GameState::HEIGHT {
@@ -336,14 +336,15 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
                 lines.push(Line::from(row));
             }
             lines.push(Line::from(""));
-            lines.push(Line::from("LEGEND  @ YOU   # WALL   R RADIO   S SUPPLIES   C CIVILIAN   E EXIT"));
-            lines.push(Line::from(format!("INVENTORY // {}     ALERT // {}%",g.inventory(),g.alert)));
+            lines.push(Line::from("LEGEND @ YOU  # WALL  R INFO/RADIO  S KIT  W WATER  C PERSON  E SAFE POINT"));
+            lines.push(Line::from(format!("HEALTH {}%  STAMINA {}%  ALERT {}%  TRUST {}  EVIDENCE {}",g.health,g.stamina,g.alert,g.trust,g.evidence)));
+            lines.push(Line::from(format!("INVENTORY // {}",g.inventory())));
             lines.push(Line::from(g.objective()));
-            lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(g.message.clone(),Style::default().fg(Color::Yellow))));
-            lines.push(Line::from(""));
-            lines.push(Line::from("WASD / ARROWS MOVE   E / ENTER INTERACT   ESC HQ"));
-            frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" FIELD OPERATIONS // PLAYABLE PROTOTYPE ")),chunks[1]);
+            lines.push(Line::from(Span::styled("FIELD NOTES:",Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD))));
+            for note in g.journal.iter().rev().take(2).rev() { lines.push(Line::from(note.as_str())); }
+            lines.push(Line::from("WASD/ARROWS MOVE  E INTERACT  Z REST  ESC HQ"));
+            frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" CIVILIAN RESILIENCE // FIELD SIMULATION ")),chunks[1]);
         }
         Screen::Profile => {
             let p=&app.profile;
@@ -357,7 +358,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
         Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/18\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
     }
-    let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   WASD Move   E Interact   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
+    let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   WASD Move   E Interact   Z Rest   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
     frame.render_widget(footer,chunks[2]);
 }
 fn run_tui(mut app: App) -> Result<App> {
@@ -402,14 +403,23 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Down | KeyCode::Char('s') => app.profile.game.move_player(0,1),
                             KeyCode::Left | KeyCode::Char('a') => app.profile.game.move_player(-1,0),
                             KeyCode::Right | KeyCode::Char('d') => app.profile.game.move_player(1,0),
+                            KeyCode::Char('z') => app.profile.game.rest(),
                             KeyCode::Char('e') | KeyCode::Enter => {
+                                let old_stage=app.profile.game.stage;
                                 let was_complete=app.profile.game.completed;
                                 app.profile.game.interact();
-                                if !was_complete && app.profile.game.completed {
-                                    app.profile.award(150);
+                                if app.profile.game.stage > old_stage {
+                                    app.profile.award(120);
                                     app.profile.completed=app.profile.completed.saturating_add(1);
-                                    app.profile.campaign=app.profile.campaign.max(1);
-                                    app.profile.awards.push("VESPER RESCUE".into());
+                                    app.profile.campaign=app.profile.game.stage as usize;
+                                }
+                                if !was_complete && app.profile.game.completed {
+                                    app.profile.award(250);
+                                    app.profile.completed=app.profile.completed.saturating_add(1);
+                                    app.profile.campaign=GameState::STAGES as usize;
+                                    if !app.profile.awards.iter().any(|a| a == "CIVILIAN RESILIENCE") {
+                                        app.profile.awards.push("CIVILIAN RESILIENCE".into());
+                                    }
                                 }
                             },
                             KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
