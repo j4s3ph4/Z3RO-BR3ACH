@@ -149,6 +149,7 @@ impl GameState {
             }
             'W' if self.stage == 1 && self.water == 0 => {
                 self.water = 2;
+                self.supplies = 1;
                 self.inventory.push("SEALED DRINKING WATER".into());
                 self.message = "WATER SECURED // only sealed or treated drinking water is safe.".into();
                 self.log("Flood safety: never walk, swim, or drive through floodwater.");
