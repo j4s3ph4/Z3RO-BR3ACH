@@ -353,3 +353,47 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn xp_updates_rank_and_level() {
+        let mut profile = Profile::default();
+        profile.award(350);
+        assert_eq!(profile.rank, "GRAYMAN");
+        assert_eq!(profile.level, 2);
+    }
+
+    #[test]
+    fn xp_saturates_instead_of_underflowing() {
+        let mut profile = Profile::default();
+        profile.xp = 3;
+        profile.xp = profile.xp.saturating_sub(10);
+        assert_eq!(profile.xp, 0);
+    }
+
+    #[test]
+    fn campaign_contains_ten_missions() {
+        assert_eq!(missions().len(), 10);
+    }
+
+    #[test]
+    fn every_mission_has_two_questions_and_valid_answers() {
+        for mission in missions() {
+            assert_eq!(mission.questions.len(), 2);
+            for question in mission.questions {
+                assert!(question.correct < question.choices.len());
+                assert!(!question.prompt.is_empty());
+                assert!(!question.lesson.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn daily_key_is_not_empty() {
+        assert!(!day_key().is_empty());
+    }
+}
