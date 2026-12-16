@@ -40,7 +40,7 @@ const MENU: &[&str] = &[
     "Panic wipe local data",
     "Quit without saving",
 ];
-const TRACKS: &[&str] = &["Privacy", "Cyber defense", "Digital hygiene", "Personal safety"];
+const TRACKS: &[&str] = &["Privacy", "Cyber defense", "Digital hygiene", "Personal safety", "Authorized security labs"];
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Profile {
@@ -137,7 +137,13 @@ fn missions() -> Vec<Mission> {
             q("A source offers stolen private messages unrelated to the case. Choose:",["Ignore the request","Do not collect unrelated private material; stay within the mandate","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
         Mission { title:"NO MORE IRON", brief:"Complete a civilian-led transition with transparency and accountability.", track:3, questions:[
             q("A transition team asks who should decide the new constitution. Best answer?",["The people, through inclusive and lawful civic processes","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
-            q("The operation ends. What is the final responsibility?",["Ignore the request","Accountability, evidence preservation and a handover to civilian institutions","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]}
+            q("The operation ends. What is the final responsibility?",["Ignore the request","Accountability, evidence preservation and a handover to civilian institutions","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"LOOPBACK WATCH // NMAP", brief:"AUTHORIZED LAB ONLY // Inventory services on your own machine with Nmap; practice target: 127.0.0.1. Never scan public or third-party systems without written permission.", track:4, questions:[
+            q("In this exercise, which target keeps the scan on your own device?",["127.0.0.1 (loopback)","A random public IP address","A neighbour’s router"],0,"Keep discovery within systems you own or have explicit written permission to assess."),
+            q("What is the appropriate next step after identifying an unexpected local service?",["Attempt to break in immediately","Record the service, verify whether it is needed, and close or secure it through normal administration","Publish the host details online"],1,"Use results for defensive inventory and remediation; do not exploit services.") ]},
+        Mission { title:"STATIC EVIDENCE // GHIDRA", brief:"OFFLINE SAMPLE LAB // Use Ghidra to inspect a supplied, benign training binary without executing it. Identify strings, functions and program metadata; preserve the original sample.", track:4, questions:[
+            q("How should the supplied training binary be examined?",["Import it into an isolated Ghidra project and analyze it statically","Run unknown code on your daily-use device","Upload it with private files to an unknown website"],0,"Prefer static analysis in an isolated lab; never execute unknown samples on a personal system."),
+            q("What belongs in a responsible analysis note?",["A claim of maliciousness based on a filename alone","Observed strings and functions, sample hash, tool version and uncertainty","Private user data found elsewhere on the device"],1,"Separate observed facts from hypotheses and protect unrelated personal data.") ]}
     ]
 }
 
@@ -356,7 +362,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             frame.render_widget(Paragraph::new(s).alignment(Alignment::Left).block(Block::default().borders(Borders::ALL).title(" OPERATOR SCORECARD ")),chunks[1]);
         }
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
-        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/18\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
+        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/20\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
     }
     let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   WASD Move   E Interact   Z Rest   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
     frame.render_widget(footer,chunks[2]);
@@ -495,7 +501,7 @@ mod tests {
 
     #[test]
     fn campaign_contains_eighteen_missions() {
-        assert_eq!(missions().len(), 18);
+        assert_eq!(missions().len(), 20);
     }
 
     #[test]
