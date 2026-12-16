@@ -127,7 +127,7 @@ struct App {
     should_quit: bool,
     save_on_exit: bool,
 }
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
 impl App {
     fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, mission_index:0, campaign_mode:false, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
@@ -194,7 +194,7 @@ fn day_key() -> String {
     (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400).to_string()
 }
 fn today_seed() -> u64 {
-    let s = format!("{:?}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400);
+    let s = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400).to_string();
     s.bytes().fold(0u64, |a,b| a.wrapping_mul(31).wrapping_add(b as u64))
 }
 fn data_paths() -> Result<(PathBuf, PathBuf)> {
