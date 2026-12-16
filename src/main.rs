@@ -147,10 +147,11 @@ impl App {
         } else {
             self.feedback = format!("REVIEW  //  Best answer: {}. {}", question.choices[question.correct], question.lesson);
         }
-        self.profile.missions += 1;
         self.dirty = true;
         if self.question_index == 0 { self.question_index = 1; }
         else {
+            self.profile.missions += 1;
+            if self.daily { self.profile.last_daily = day_key(); }
             if self.correct == 2 {
                 self.profile.award(if self.daily { 120 } else { 75 });
                 self.profile.completed += 1;
@@ -173,7 +174,7 @@ impl App {
         }
     }
 }
-fn today_seed() -> u64 {
+fn day_key() -> String {\n    (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400).to_string()\n}\nfn today_seed() -> u64 {
     let s = format!("{:?}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400);
     s.bytes().fold(0u64, |a,b| a.wrapping_mul(31).wrapping_add(b as u64))
 }
@@ -207,7 +208,7 @@ fn load_profile(path: &PathBuf, pass: &str) -> Result<Profile> {
     let salt = &bytes[4..20]; let nonce = &bytes[20..44]; let encrypted = &bytes[44..];
     let mut key = [0u8;32];
     Argon2::default().hash_password_into(pass.as_bytes(), salt, &mut key).context("key derivation failed")?;
-    let cipher = XChaCha20Poly1305::new((&key).into());
+    let cipher = XChaCha20Poly1305::new_from_slice(&key).map_err(|_| anyhow!("invalid encryption key"))?;
     let plain = cipher.decrypt(XNonce::from_slice(nonce), encrypted).map_err(|_| anyhow!("Wrong passphrase or damaged vault"))?;
     key.fill(0);
     Ok(serde_json::from_slice(&plain)?)
@@ -245,7 +246,7 @@ fn draw(frame: &mut Frame, app: &App) {
                 Line::from(""), Line::from(format!("DECISION {}/2",app.question_index+1)),
                 Line::from(q.prompt), Line::from(""),
                 Line::from("  [1]  ".to_string()+q.choices[0]), Line::from("  [2]  ".to_string()+q.choices[1]), Line::from("  [3]  ".to_string()+q.choices[2]),
-                Line::from(""), Line::from(Span::styled(&app.feedback,Style::default().fg(Color::Yellow))),
+                Line::from(""), Line::from(Span::styled(app.feedback.clone(),Style::default().fg(Color::Yellow))),
                 Line::from(""), Line::from("Choose 1-3  |  ESC returns to HQ"),
             ];
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" FIELD EXERCISE ")),chunks[1]);
