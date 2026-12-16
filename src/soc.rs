@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+fn default_zero() -> u8 { 0 }
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct SocState {
     pub step: u8,
@@ -9,39 +11,65 @@ pub struct SocState {
     pub contained: bool,
     pub resolved: bool,
     pub log: Vec<String>,
+    #[serde(default)]
+    pub incident_index: u8,
+    #[serde(default = "default_zero")]
+    pub role: u8,
 }
+const INCIDENTS: [(&str, &str); 3] = [
+    ("UNUSUAL OUTBOUND ACTIVITY", "MEDIUM"),
+    ("UNEXPECTED CONFIGURATION CHANGE", "HIGH"),
+    ("SUSPICIOUS AUTHENTICATION ALERT", "HIGH"),
+];
 impl Default for SocState {
     fn default() -> Self {
-        Self { step: 0, score: 0, confidence: 0, evidence: 0, contained: false, resolved: false,
-            log: vec!["ALERT // Simulated training endpoint reports unusual outbound activity.".into()] }
+        Self {
+            step: 0, score: 0, confidence: 0, evidence: 0, contained: false, resolved: false,
+            log: vec!["ALERT // Synthetic training telemetry queued for review.".into()],
+            incident_index: 0, role: 0,
+        }
     }
 }
 impl SocState {
+    pub fn incident_title(&self) -> &'static str { INCIDENTS[self.incident_index.min(2) as usize].0 }
+    pub fn severity(&self) -> &'static str { INCIDENTS[self.incident_index.min(2) as usize].1 }
+    pub fn role_name(&self) -> &'static str {
+        match self.role { 1 => "RESPONSE COORDINATOR", 2 => "EVIDENCE CUSTODIAN", _ => "INCIDENT ANALYST" }
+    }
+    pub fn set_role(&mut self, role: u8) { if role <= 2 { self.role = role; } }
     pub fn act(&mut self, action: usize) {
         if self.resolved { return; }
         match action {
             0 if self.step == 0 => {
                 self.confidence = 80;
-                self.score += 25;
-                self.log.push("VALIDATION // Correlated synthetic alert with approved lab baseline.".into());
+                self.score = self.score.saturating_add(25);
+                self.log.push(format!("VALIDATION // {} correlated with approved synthetic baseline.", self.incident_title()));
                 self.step = 1;
             }
             1 if self.step == 1 => {
                 self.contained = true;
-                self.score += 25;
-                self.log.push("CONTAINMENT // Simulated lab endpoint isolated; no real device changed.".into());
+                self.score = self.score.saturating_add(25);
+                self.log.push("CONTAINMENT // Training endpoint marked isolated; no real device changed.".into());
                 self.step = 2;
             }
             2 if self.step == 2 => {
-                self.evidence = 100;
-                self.score += 25;
-                self.log.push("EVIDENCE // Preserved synthetic event timeline and hashes.".into());
+                self.evidence = self.evidence.saturating_add(33).min(100);
+                self.score = self.score.saturating_add(25);
+                self.log.push("EVIDENCE // Synthetic event timeline and integrity notes preserved.".into());
                 self.step = 3;
             }
             3 if self.step == 3 => {
-                self.score += 25;
-                self.resolved = true;
-                self.log.push("CLOSED // Incident documented; recovery and lessons assigned.".into());
+                self.score = self.score.saturating_add(25);
+                self.log.push("REVIEW // Recovery owner, impact summary and lessons recorded.".into());
+                if self.incident_index + 1 >= INCIDENTS.len() as u8 {
+                    self.resolved = true;
+                    self.evidence = 100;
+                    self.log.push("CAMPAIGN CLOSED // Three simulated incidents reviewed; after-action report ready.".into());
+                } else {
+                    self.incident_index += 1;
+                    self.step = 0;
+                    self.log.push(format!("NEXT ALERT // {} // Severity {}", self.incident_title(), self.severity()));
+                }
             }
             _ => self.log.push("ACTION UNAVAILABLE // Complete the current incident stage first.".into()),
         }
@@ -52,24 +80,40 @@ impl SocState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn complete_campaign(s: &mut SocState) {
+        for _ in 0..3 { for action in 0..4 { s.act(action); } }
+    }
     #[test]
     fn incident_requires_ordered_defensive_actions() {
         let mut s = SocState::default();
         s.act(1);
         assert!(!s.contained);
-        s.act(0);
-        s.act(1);
-        s.act(2);
-        s.act(3);
-        assert!(s.resolved);
+        for action in 0..4 { s.act(action); }
+        assert_eq!(s.incident_index, 1);
+        assert!(!s.resolved);
         assert_eq!(s.score, 100);
+    }
+    #[test]
+    fn campaign_completes_three_incidents() {
+        let mut s = SocState::default();
+        complete_campaign(&mut s);
+        assert!(s.resolved);
+        assert_eq!(s.score, 300);
         assert_eq!(s.evidence, 100);
     }
     #[test]
-    fn resolved_incident_cannot_be_scored_again() {
+    fn resolved_campaign_cannot_be_scored_again() {
         let mut s = SocState::default();
-        for action in 0..4 { s.act(action); }
+        complete_campaign(&mut s);
         s.act(3);
-        assert_eq!(s.score, 100);
+        assert_eq!(s.score, 300);
+    }
+    #[test]
+    fn role_selection_is_bounded() {
+        let mut s = SocState::default();
+        s.set_role(2);
+        assert_eq!(s.role_name(), "EVIDENCE CUSTODIAN");
+        s.set_role(9);
+        assert_eq!(s.role, 2);
     }
 }
