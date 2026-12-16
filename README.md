@@ -1,81 +1,89 @@
-# Z3RO-BR3ACH — Grayman Ultimate CLI/TUI
+# Z3RO-BR3ACH — Grayman Ultimate
 
-**An offline-first, cross-platform decision-training game** for privacy hygiene, defensive cybersecurity awareness, digital safety and everyday personal safety.
+**A professional, offline-first Rust terminal training game** for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
 
-> Fictional training simulator. It does not perform real-world intrusion, surveillance, credential attacks, physical evasion, or network operations.
+> Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
 
-## Features
+## Rust edition
 
-- Keyboard-driven terminal interface with readable menus; works in standard terminals on Linux, macOS, Windows and Android/Termux.
-- Ten-mission campaign, daily challenge, training modules, XP, ranks, levels, streaks and achievements.
-- Local-only leaderboard and operator profile.
-- Optional encrypted profile vault using AES-256-GCM with a key derived by scrypt. No embedded encryption key.
-- Atomic save replacement and restrictive file permissions where supported.
-- No telemetry, accounts, network calls or background services.
-- Optional data-directory override for portable/test installations.
+The primary game engine is Rust 2021 with a full-screen Ratatui interface and Crossterm keyboard handling.
+
+### Features
+
+- Interactive terminal UI with keyboard navigation and mission debriefs.
+- Ten-stage Grayman campaign and four training tracks.
+- Privacy, defensive cyber, digital hygiene and personal safety scenarios.
+- XP, ranks, levels, streaks and campaign awards.
+- Daily challenge with one attempt per local day.
+- Offline-first operation: no account, telemetry, network connection or background service.
+- Local operator vault encrypted with XChaCha20-Poly1305.
+- Argon2id-derived encryption key, random salt and nonce, authenticated tamper detection.
+- Previous Python prototype retained as a legacy edition during the Rust transition.
 
 ## Requirements
 
-- Python 3.10+
-- `cryptography` for encrypted save/load (required only when saving or loading a vault).
+- Rust 1.75+ (stable recommended).
+- A terminal supporting alternate screen and keyboard input.
+- Android/Termux support depends on the target toolchain and availability of Rust dependencies.
 
-## Install
-
-### Linux / macOS / Void Linux
+## Build and run
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python zero_breach.py
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo run --release
 ```
 
-### Windows PowerShell
+### Void Linux
 
-```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python zero_breach.py
+```sh
+sudo xbps-install -S rust cargo pkg-config
+cargo build --release
+./target/release/z3ro-breach
 ```
 
 ### Android / Termux
 
 ```sh
 pkg update
-pkg install python
-python -m pip install --user cryptography
-python ~/Z3RO-BR3ACH/zero_breach.py
+pkg install rust git
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo build --release
+./target/release/z3ro-breach
 ```
 
-If you are running the single file from another directory, replace the last path with its actual location.
+### Windows PowerShell
 
-## Run options
+```powershell
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo run --release
+```
+
+## Controls
+
+- Up / Down: navigate menus.
+- Enter: select.
+- 1 / 2 / 3: answer a scenario.
+- Esc: return.
+- Q: quit from headquarters.
+
+## Profile vault
+
+The app stores the encrypted operator profile in the OS-specific per-user application data directory. The vault uses Argon2id to derive a key from your passphrase and XChaCha20-Poly1305 for authenticated encryption. Use a unique passphrase of at least 12 characters. A lost passphrase cannot be recovered.
+
+Choose **Save & exit** to save. **Quit without saving** deliberately skips the save operation. Panic wipe removes the local vault file where the operating system permits; it is not guaranteed forensic erasure from flash storage, snapshots or backups.
+
+## Development
 
 ```sh
-python zero_breach.py --version
-python zero_breach.py --data-dir ./local-profile
+cargo fmt --all
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+cargo build --release
 ```
-
-The default data directory is `~/.zero-breach`. The encrypted profile is `profile.json.enc`; the leaderboard is a local, non-secret score file. Choose a unique, memorable vault passphrase of at least 12 characters. If it is lost, the encrypted profile cannot be recovered.
-
-## Controls and data safety
-
-- Use the numbered menu choices; enter `q` to return from a menu.
-- “Panic wipe” asks for the exact word `DELETE` before removing the local save and leaderboard.
-- File deletion is not guaranteed forensic erasure on SSDs, flash storage, backups or synced folders.
-- The local leaderboard stores codenames and scores in plaintext. Do not use identifying or sensitive names.
-- Keep backups of important saves. There is no cloud sync or recovery service.
-
-## Gameplay
-
-Train in four tracks: Privacy, Cyber Defense, Digital Hygiene and Personal Safety. Complete two decisions per mission, learn from the explanation, earn XP and progress through the ten-stage campaign. Hardcore is a challenge setting only; it does not delete a profile or impose real-world consequences.
-
-## Security
-
-Please report vulnerabilities privately to the repository maintainer. Do not commit passphrases, personal data, save files or secrets. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
