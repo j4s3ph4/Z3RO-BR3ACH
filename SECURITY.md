@@ -1,16 +1,15 @@
 # Security Policy
 
-## Scope
-
-Z3RO-BR3ACH is an offline training game. It does not connect to remote systems or conduct security testing. The main security-sensitive feature is the local encrypted profile vault.
+Z3RO-BR3ACH is an offline educational game. It does not conduct real-world intrusion, surveillance, credential attacks, physical evasion or network operations.
 
 ## Reporting
 
-Please open a private security advisory through GitHub's Security tab when available. Include the affected version, impact and reproducible steps. Do not publish personal data, passphrases, save files or other secrets.
+Use GitHub's private vulnerability reporting feature where available. Include the affected version, impact and reproducible steps. Never include passphrases, personal data or encrypted vault files.
 
-## User guidance
+## Local data protection
 
-- Use a unique vault passphrase; it is not recoverable if lost.
-- Keep the application and Python dependencies updated.
-- Treat local leaderboard codenames and scores as public-to-anyone-with-device-access.
-- Panic wipe removes files where possible; it cannot guarantee forensic erasure on flash media, snapshots or backups.
+- Operator profile saves use Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption.
+- A lost passphrase cannot be recovered.
+- No encryption key or default passphrase is embedded in the application.
+- Panic wipe removes the local vault file where the OS permits, but cannot guarantee forensic erasure on flash media, snapshots or backups.
+- The game has no telemetry or network dependency.

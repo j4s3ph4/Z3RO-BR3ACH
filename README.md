@@ -1,81 +1,126 @@
-# Z3RO-BR3ACH — Grayman Ultimate CLI/TUI
+# Z3RO-BR3ACH — Grayman Ultimate
 
-**An offline-first, cross-platform decision-training game** for privacy hygiene, defensive cybersecurity awareness, digital safety and everyday personal safety.
+**An offline-first Rust civilian resilience campaign game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
 
-> Fictional training simulator. It does not perform real-world intrusion, surveillance, credential attacks, physical evasion, or network operations.
+> Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
 
-## Features
+## Story: The Black Veil Trilogy
 
-- Keyboard-driven terminal interface with readable menus; works in standard terminals on Linux, macOS, Windows and Android/Termux.
-- Ten-mission campaign, daily challenge, training modules, XP, ranks, levels, streaks and achievements.
-- Local-only leaderboard and operator profile.
-- Optional encrypted profile vault using AES-256-GCM with a key derived by scrypt. No embedded encryption key.
-- Atomic save replacement and restrictive file permissions where supported.
-- No telemetry, accounts, network calls or background services.
-- Optional data-directory override for portable/test installations.
+The full three-season narrative is in [STORYLINE.md](STORYLINE.md). You are **GHOST**, an elite operator in the fictional international **GRAYMAN Group**, a special-operations task force with a strict civilian-protection mandate. Across three seasons, the unit confronts a fictional fascist dictatorship, a Stalinist-style police state and a modern expansionist autocracy. Each regime is an invented antagonist archetype—not a portrayal of a real individual.
+
+The campaign is a military techno-thriller about resisting authoritarianism, protecting civilians, preserving evidence, countering propaganda and supporting lawful transitions. It does not glorify fascism or dictatorship. The player is never asked to carry out real-world attacks or operational violence.
+
+## Rust edition
+
+The primary game engine is Rust 2021 with a full-screen Ratatui interface and Crossterm keyboard handling.
+
+### Features
+
+- Playable top-down exploration campaign with a tile map, collision, world objects, inventory, NPC rescue objective and mission completion.
+- WASD / arrow-key movement and contextual interaction; progress and world state are stored in the encrypted operator profile.
+- Interactive terminal UI with keyboard navigation and mission debriefs.
+- Three-season campaign framework, with six story chapters per season planned, alongside six training tracks.
+- Privacy, defensive cyber, digital hygiene and personal safety scenarios.
+- Defensive tool labs: Nmap, Ghidra, Wireshark, tcpdump, Semgrep, Trivy, OpenSSL, OWASP ZAP, SHA-256 utilities and YARA.
+- Military-inspired command-and-support curriculum: incident reporting, logistics accountability, safe medical handover, duty of care and after-action review.
+- Playable offline SOC campaign with a three-incident queue, severity labels, analyst role selection, simulated endpoint containment, evidence timelines, scoring and after-action closure; no live network actions.
+- XP, ranks, levels, streaks and campaign awards.
+- Daily challenge with one attempt per local day.
+- Offline-first operation: no account, telemetry, network connection or background service.
+- Local operator vault encrypted with XChaCha20-Poly1305.
+- Argon2id-derived encryption key, random salt and nonce, authenticated tamper detection.
+- Previous Python prototype retained as a legacy edition during the Rust transition.
 
 ## Requirements
 
-- Python 3.10+
-- `cryptography` for encrypted save/load (required only when saving or loading a vault).
+- Rust 1.75+ (stable recommended).
+- A terminal supporting alternate screen and keyboard input.
+- Android/Termux support depends on the target toolchain and availability of Rust dependencies.
 
-## Install
-
-### Linux / macOS / Void Linux
+## Build and run
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python zero_breach.py
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo run --release
 ```
 
-### Windows PowerShell
+### Void Linux
 
-```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python zero_breach.py
+```sh
+sudo xbps-install -S rust cargo pkg-config
+cargo build --release
+./target/release/z3ro-breach
 ```
 
 ### Android / Termux
 
 ```sh
 pkg update
-pkg install python
-python -m pip install --user cryptography
-python ~/Z3RO-BR3ACH/zero_breach.py
+pkg install rust git
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo build --release
+./target/release/z3ro-breach
 ```
 
-If you are running the single file from another directory, replace the last path with its actual location.
+### Windows PowerShell
 
-## Run options
+```powershell
+git clone https://github.com/j4s3ph4/Z3RO-BR3ACH.git
+cd Z3RO-BR3ACH
+cargo run --release
+```
+
+## Controls
+
+- Headquarters: select **SOC // simulated incident response** to start the local incident exercise.
+- SOC: 1 validate alert, 2 contain simulated endpoint, 3 preserve evidence, 4 review/advance incident; 5 analyst, 6 response coordinator, 7 evidence custodian; R restarts after completion.
+
+- Up / Down: navigate menus.
+- Enter: select.
+- WASD / Arrow keys: move around the campaign map.
+- E / Enter: interact with radios, supplies, civilians and exits.
+- 1 / 2 / 3: answer optional training scenarios.
+- Esc: return.
+- Q: quit from headquarters.
+
+## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Command and support curriculum
+
+The **Command & logistics** track uses a military-style organizational setting without teaching combat or violence. It covers situation reporting, accountable supply management, coordination with qualified medical responders, lawful escalation, civilian safeguarding and after-action learning. It does not teach weapons use, targeting, raids, ambushes, combat tactics or operational violence.
+
+## Authorized security-tool missions
+
+The optional **Authorized security labs** track introduces tools as defensive learning exercises:
+
+- **Wireshark / tcpdump:** analyze supplied PCAPs or narrowly scoped loopback traffic; treat captures as sensitive data.
+- **Semgrep:** review toy projects or authorized source code with static analysis and validate findings.
+- **Trivy:** scan owned toy projects and container images for dependency and configuration risks.
+- **OpenSSL:** inspect training certificates and understand certificate chains; never share private keys.
+- **OWASP ZAP:** use passive or baseline checks against a deliberately vulnerable local app you control.
+- **SHA-256 utilities:** compare file digests for integrity; a matching hash does not prove a file is safe.
+- **YARA:** test simple detection rules against benign offline samples; matches are leads, not verdicts.
+
+- **Nmap:** practice service inventory against `127.0.0.1` (your own loopback interface). Keep scans limited to systems you own or have explicit written authorization to assess. Do not scan public ranges or third-party networks as part of the game.
+- **Ghidra:** import a supplied benign training binary into an isolated project and perform static inspection. Record hashes, strings, functions, tool version and uncertainty. Do not execute unknown samples on your everyday device.
+
+The game does not execute these tools, capture traffic or launch scans itself. The SOC exercise is a deterministic local simulation and does not connect to a SIEM, endpoint, network or external service. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation. Keep all testing within systems and data you own or are explicitly authorized to assess.
+
+## Profile vault
+
+The app stores the encrypted operator profile in the OS-specific per-user application data directory. The vault uses Argon2id to derive a key from your passphrase and XChaCha20-Poly1305 for authenticated encryption. Use a unique passphrase of at least 12 characters. A lost passphrase cannot be recovered.
+
+Choose **Save & exit** to save. **Quit without saving** deliberately skips the save operation. Panic wipe removes the local vault file where the operating system permits; it is not guaranteed forensic erasure from flash storage, snapshots or backups.
+
+## Development
 
 ```sh
-python zero_breach.py --version
-python zero_breach.py --data-dir ./local-profile
+cargo fmt --all
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+cargo build --release
 ```
-
-The default data directory is `~/.zero-breach`. The encrypted profile is `profile.json.enc`; the leaderboard is a local, non-secret score file. Choose a unique, memorable vault passphrase of at least 12 characters. If it is lost, the encrypted profile cannot be recovered.
-
-## Controls and data safety
-
-- Use the numbered menu choices; enter `q` to return from a menu.
-- “Panic wipe” asks for the exact word `DELETE` before removing the local save and leaderboard.
-- File deletion is not guaranteed forensic erasure on SSDs, flash storage, backups or synced folders.
-- The local leaderboard stores codenames and scores in plaintext. Do not use identifying or sensitive names.
-- Keep backups of important saves. There is no cloud sync or recovery service.
-
-## Gameplay
-
-Train in four tracks: Privacy, Cyber Defense, Digital Hygiene and Personal Safety. Complete two decisions per mission, learn from the explanation, earn XP and progress through the ten-stage campaign. Hardcore is a challenge setting only; it does not delete a profile or impose real-world consequences.
-
-## Security
-
-Please report vulnerabilities privately to the repository maintainer. Do not commit passphrases, personal data, save files or secrets. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+This project is licensed under **GNU GPL-3.0-only**. See [LICENSE](LICENSE) and the official [GPL version 3 text](https://www.gnu.org/licenses/gpl-3.0.html).
