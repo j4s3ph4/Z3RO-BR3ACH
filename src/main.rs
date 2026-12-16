@@ -368,11 +368,11 @@ mod tests {
     }
 
     #[test]
-    fn xp_saturates_instead_of_underflowing() {
+    fn xp_addition_saturates_at_integer_limit() {
         let mut profile = Profile::default();
-        profile.xp = 3;
-        profile.xp = profile.xp.saturating_sub(10);
-        assert_eq!(profile.xp, 0);
+        profile.xp = u64::MAX - 1;
+        profile.award(100);
+        assert_eq!(profile.xp, u64::MAX);
     }
 
     #[test]
