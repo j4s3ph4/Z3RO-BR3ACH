@@ -19,9 +19,10 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 - Playable top-down exploration campaign with a tile map, collision, world objects, inventory, NPC rescue objective and mission completion.
 - WASD / arrow-key movement and contextual interaction; progress and world state are stored in the encrypted operator profile.
 - Interactive terminal UI with keyboard navigation and mission debriefs.
-- Three-season campaign framework, with six story chapters per season planned, alongside four training tracks.
+- Three-season campaign framework, with six story chapters per season planned, alongside six training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
 - Authorized security-lab missions introducing Nmap for loopback service inventory and Ghidra for offline static analysis of supplied benign samples.
+- Military-inspired command-and-support curriculum: incident reporting, logistics accountability, safe medical handover, duty of care and after-action review.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
 - Offline-first operation: no account, telemetry, network connection or background service.
@@ -80,7 +81,11 @@ cargo run --release
 - Esc: return.
 - Q: quit from headquarters.
 
-## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Authorized security-tool missions
+## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Command and support curriculum
+
+The **Command & logistics** track uses a military-style organizational setting without teaching combat or violence. It covers situation reporting, accountable supply management, coordination with qualified medical responders, lawful escalation, civilian safeguarding and after-action learning. It does not teach weapons use, targeting, raids, ambushes, combat tactics or operational violence.
+
+## Authorized security-tool missions
 
 The optional **Authorized security labs** track introduces tools as defensive learning exercises:
 
