@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "z3ro-br3ach"
+version = "0.2.0"
+description = "Offline-first Grayman CLI/TUI decision-training game"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "f4lkN Studios" }]
+dependencies = ["cryptography>=42.0.0"]
+
+[project.scripts]
+z3ro-breach = "zero_breach:main"
+
+[tool.setuptools]
+py-modules = ["zero_breach"]
