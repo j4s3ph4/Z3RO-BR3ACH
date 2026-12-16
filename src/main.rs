@@ -27,7 +27,6 @@ use std::{
     time::Duration,
 };
 
-const APP: &str = "Z3RO-BR3ACH";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const MENU: &[&str] = &[
     "Resume campaign",
@@ -428,8 +427,10 @@ mod tests {
 
     #[test]
     fn xp_addition_saturates_at_integer_limit() {
-        let mut profile = Profile::default();
-        profile.xp = u64::MAX - 1;
+        let mut profile = Profile {
+            xp: u64::MAX - 1,
+            ..Profile::default()
+        };
         profile.award(100);
         assert_eq!(profile.xp, u64::MAX);
     }
@@ -472,8 +473,10 @@ mod tests {
     #[test]
     fn encrypted_vault_round_trip_and_rejects_wrong_passphrase() {
         let path = std::env::temp_dir().join(format!("z3ro-breach-test-{}.vault", std::process::id()));
-        let mut profile = Profile::default();
-        profile.codename = "TEST OPERATOR".into();
+        let mut profile = Profile {
+            codename: "TEST OPERATOR".into(),
+            ..Profile::default()
+        };
         profile.award(700);
         save_profile(&profile, &path, "a long test passphrase").expect("save should succeed");
         let restored = load_profile(&path, "a long test passphrase").expect("vault should unlock");
