@@ -287,7 +287,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         Constraint::Length(5), Constraint::Min(8), Constraint::Length(3)
     ]).split(area);
     let header = Paragraph::new(vec![
-        Line::from(vec![Span::styled(" Z3RO-BR3ACH ", Style::default().fg(Color::Black).bg(Color::Green).add_modifier(Modifier::BOLD)), Span::styled(format!("  GRAYMAN TRAINING SIMULATOR  v{VERSION}"), Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))]),
+        Line::from(vec![Span::styled(" Z3RO-BR3ACH ", Style::default().fg(Color::Black).bg(Color::Green).add_modifier(Modifier::BOLD)), Span::styled(format!("  GRAYMAN CAMPAIGN GAME  v{VERSION}"), Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))]),
         Line::from(Span::styled(" OFFLINE // PRIVACY // DEFENSIVE CYBER // PERSONAL SAFETY", Style::default().fg(Color::Gray))),
         Line::from(format!(" OPERATOR {}  |  {}  |  LV {}  |  {} XP  |  HEAT {}/10", app.profile.codename, app.profile.rank, app.profile.level, app.profile.xp, app.profile.heat)),
     ]).block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Green)));
