@@ -97,3 +97,41 @@ impl GameState {
         else { "Final objective: escort the evacuee to the exit (E)." }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn player_cannot_walk_through_walls() {
+        let mut game = GameState::default();
+        game.move_player(-1, 0);
+        assert_eq!((game.x, game.y), (1, 1));
+        assert_eq!(game.message, "Blocked. Find another route.");
+    }
+
+    #[test]
+    fn complete_rescue_requires_supplies_radio_and_safe_exit() {
+        let mut game = GameState::default();
+        game.x = 8; game.y = 1;
+        game.interact();
+        assert!(game.radio_fixed);
+        game.x = 2; game.y = 5;
+        game.interact();
+        assert_eq!(game.inventory(), "MEDICAL KIT");
+        game.x = 9; game.y = 5;
+        game.interact();
+        assert!(game.rescued);
+        game.x = 10; game.y = 1;
+        game.interact();
+        assert!(game.completed);
+    }
+
+    #[test]
+    fn evacuee_cannot_be_helped_without_supplies() {
+        let mut game = GameState::default();
+        game.x = 9; game.y = 5;
+        game.interact();
+        assert!(!game.rescued);
+    }
+}
