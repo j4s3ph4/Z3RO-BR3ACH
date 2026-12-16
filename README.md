@@ -87,7 +87,7 @@ cargo run --release
 ## Controls
 
 - Headquarters: select **SOC // simulated incident response** to start the local incident exercise.
-- SOC: 1 validate alert, 2 contain simulated endpoint, 3 preserve evidence, 4 review/advance incident; 5 analyst, 6 response coordinator, 7 evidence custodian; R restarts after completion.
+- SOC: 1 validate alert, 2 contain simulated endpoint, 3 preserve evidence, 4 review/advance incident; 5 analyst, 6 response coordinator, 7 evidence custodian; after all three incidents, E exports a local JSON after-action report and R restarts the exercise. Incident history is retained across restarts (last 20 records).
 
 - Up / Down: navigate menus.
 - Enter: select.
