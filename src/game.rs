@@ -210,8 +210,6 @@ impl GameState {
         else if !self.rescued { "Objective 3: assist the person / community contact (C)." }
         else { "Final objective: reach the verified safe support point (E)." }
     }
-
-    pub fn stage_number(&self) -> u8 { self.stage.saturating_add(1) }
 }
 
 #[cfg(test)]
@@ -244,8 +242,8 @@ mod tests {
 
     #[test]
     fn assistance_requires_supplies() {
-        let mut game=GameState::default();
-        game.x=9; game.y=5; game.interact();
+        let mut game = GameState { x: 9, y: 5, ..GameState::default() };
+        game.interact();
         assert!(!game.rescued);
     }
 
