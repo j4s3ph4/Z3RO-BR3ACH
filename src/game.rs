@@ -228,7 +228,7 @@ impl GameState {
             } else {
                 for x in left..=right_edge {
                     if x == left || x == right_edge { canvas[y][x] = if (x + y) % 2 == 0 { '/' } else { '\\' }; }
-                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if x.abs_diff(cx) % 7 == 0 { '.' } else { '·' }; }
+                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if x.abs_diff(cx) % 7 == 0 { '+' } else { '.' }; }
                 }
             }
         }
@@ -244,9 +244,9 @@ impl GameState {
                 let screen_x = (cx as isize + lateral * (width as isize / 3) / depth).clamp(1, width as isize - 2) as usize;
                 let screen_y = (horizon + (height / 3) / depth as usize).min(height - 2);
                 let tile = self.tile(map_x, map_y);
-                let glyph = match tile { '#' => '▓', 'R' => '◈', 'S' => '▣', 'W' => '≈', 'C' => '♙', 'E' => '▤', _ => continue };
+                let glyph = match tile { '#' => '#', 'R' => 'R', 'S' => 'S', 'W' => 'W', 'C' => 'C', 'E' => 'E', _ => continue };
                 canvas[screen_y][screen_x] = glyph;
-                if depth <= 3 && screen_x + 1 < width { canvas[screen_y][screen_x + 1] = if tile == '#' { '▓' } else { tile }; }
+                if depth <= 3 && screen_x + 1 < width { canvas[screen_y][screen_x + 1] = if tile == '#' { '#' } else { tile }; }
             }
         }
 
