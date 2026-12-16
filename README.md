@@ -21,6 +21,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 - Interactive terminal UI with keyboard navigation and mission debriefs.
 - Three-season campaign framework, with six story chapters per season planned, alongside four training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
+- Authorized security-lab missions introducing Nmap for loopback service inventory and Ghidra for offline static analysis of supplied benign samples.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
 - Offline-first operation: no account, telemetry, network connection or background service.
@@ -79,7 +80,14 @@ cargo run --release
 - Esc: return.
 - Q: quit from headquarters.
 
-## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Profile vault
+## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Authorized security-tool missions
+
+The optional **Authorized security labs** track introduces tools as defensive learning exercises:
+
+- **Nmap:** practice service inventory against `127.0.0.1` (your own loopback interface). Keep scans limited to systems you own or have explicit written authorization to assess. Do not scan public ranges or third-party networks as part of the game.
+- **Ghidra:** import a supplied benign training binary into an isolated project and perform static inspection. Record hashes, strings, functions, tool version and uncertainty. Do not execute unknown samples on your everyday device.
+
+The game does not run either tool or launch network scans itself. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation.\n\n## Profile vault
 
 The app stores the encrypted operator profile in the OS-specific per-user application data directory. The vault uses Argon2id to derive a key from your passphrase and XChaCha20-Poly1305 for authenticated encryption. Use a unique passphrase of at least 12 characters. A lost passphrase cannot be recovered.
 
