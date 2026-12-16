@@ -109,7 +109,11 @@ impl SocState {
             _ => self.log.push("ACTION UNAVAILABLE // Complete the current incident stage first.".into()),
         }
     }
-    pub fn reset(&mut self) { *self = Self::default(); }
+    pub fn reset(&mut self) {
+        let history = std::mem::take(&mut self.history);
+        *self = Self::default();
+        self.history = history;
+    }
 }
 
 #[cfg(test)]
@@ -152,6 +156,16 @@ mod tests {
         let state: SocState = serde_json::from_str(old).expect("legacy SOC profile should load");
         assert!(state.history.is_empty());
         assert_eq!(state.average_incident_score(), 0);
+    }
+    #[test]
+    fn restarting_campaign_preserves_incident_history() {
+        let mut s = SocState::default();
+        complete_campaign(&mut s);
+        s.reset();
+        assert!(!s.resolved);
+        assert_eq!(s.score, 0);
+        assert_eq!(s.history.len(), 3);
+        assert_eq!(s.average_incident_score(), 100);
     }
     #[test]
     fn role_selection_is_bounded() {
