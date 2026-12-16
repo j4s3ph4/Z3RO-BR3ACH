@@ -232,7 +232,7 @@ fn load_profile(path: &PathBuf, pass: &str) -> Result<Profile> {
     key.fill(0);
     Ok(serde_json::from_slice(&plain)?)
 }
-fn draw(frame: &mut Frame, app: &App) {
+fn draw(frame: &mut Frame<'_>, app: &App) {
     let area = frame.area();
     let chunks = Layout::default().direction(Direction::Vertical).constraints([
         Constraint::Length(5), Constraint::Min(8), Constraint::Length(3)
