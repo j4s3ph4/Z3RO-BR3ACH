@@ -1,6 +1,6 @@
 # Z3RO-BR3ACH — Grayman Ultimate
 
-**An offline-first Rust terminal campaign game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
+**An offline-first Rust civilian resilience campaign game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
 
 > Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
 
@@ -79,7 +79,7 @@ cargo run --release
 - Esc: return.
 - Q: quit from headquarters.
 
-## Profile vault
+## Learning and safety scope\n\nZ3RO-BR3ACH teaches civilian preparedness and resilience through fictional interactive scenarios: emergency communication, evacuation information verification, go-bag planning, flood and wildfire awareness, assisting vulnerable neighbours within your ability, privacy, misinformation resistance and lawful evidence preservation. It is not military training, combat instruction, weapons training, tactical movement instruction or a substitute for certified first-aid, emergency-management or local-authority guidance. In real emergencies, follow local emergency services and qualified responders.\n\n## Profile vault
 
 The app stores the encrypted operator profile in the OS-specific per-user application data directory. The vault uses Argon2id to derive a key from your passphrase and XChaCha20-Poly1305 for authenticated encryption. Use a unique passphrase of at least 12 characters. A lost passphrase cannot be recovered.
 
