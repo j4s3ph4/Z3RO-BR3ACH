@@ -138,6 +138,28 @@ fn missions() -> Vec<Mission> {
     ]
 }
 
+
+fn presented_question(mission_index: usize, question_index: usize) -> Question {
+    let mut question = missions()[mission_index].questions[question_index].clone();
+    let original = question.choices;
+    let shift = (mission_index.wrapping_mul(17).wrapping_add(question_index * 11 + 1)) % 3;
+    let reverse = (mission_index + question_index) % 2 == 1;
+    let mut correct = 0;
+    for index in 0..3 {
+        let source = if reverse {
+            (shift + 3 - index) % 3
+        } else {
+            (shift + index) % 3
+        };
+        question.choices[index] = original[source];
+        if source == question.correct {
+            correct = index;
+        }
+    }
+    question.correct = correct;
+    question
+}
+
 struct App {
     profile: Profile,
     screen: Screen,
@@ -181,7 +203,7 @@ impl App {
     fn choose_answer(&mut self, choice: usize) {
         let list = missions();
         let idx = self.mission_index.min(list.len()-1);
-        let question = &list[idx].questions[self.question_index];
+        let question = presented_question(idx, self.question_index);
         if choice == question.correct {
             self.correct += 1;
             self.feedback = format!("CORRECT  +25 XP   //  {}", question.lesson);
@@ -282,7 +304,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         }
         Screen::Mission => {
             let all=missions(); let idx=app.mission_index.min(all.len()-1);
-            let m=&all[idx]; let q=&m.questions[app.question_index];
+            let m=&all[idx]; let q=presented_question(idx, app.question_index);
             let lines=vec![
                 Line::from(Span::styled(format!("MISSION // {}",m.title),Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
                 Line::from(m.brief), Line::from(format!("TRACK // {}",TRACKS[m.track])),
@@ -429,6 +451,23 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn presented_answers_are_reordered_without_changing_the_key() {
+        let mut positions = std::collections::HashSet::new();
+        for mission_index in 0..missions().len() {
+            for question_index in 0..2 {
+                let original = &missions()[mission_index].questions[question_index];
+                let presented = presented_question(mission_index, question_index);
+                assert_eq!(
+                    presented.choices[presented.correct],
+                    original.choices[original.correct]
+                );
+                positions.insert(presented.correct);
+            }
+        }
+        assert_eq!(positions.len(), 3, "correct answers should use all three positions");
+    }
 
     #[test]
     fn encrypted_vault_round_trip_and_rejects_wrong_passphrase() {
