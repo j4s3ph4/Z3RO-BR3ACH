@@ -148,7 +148,7 @@ mod tests {
     }
     #[test]
     fn legacy_soc_profile_defaults_history_safely() {
-        let old = r#"{\"step\":0,\"score\":0,\"confidence\":0,\"evidence\":0,\"contained\":false,\"resolved\":false,\"log\":[]}"#;
+        let old = r#"{"step":0,"score":0,"confidence":0,"evidence":0,"contained":false,"resolved":false,"log":[]}"#;
         let state: SocState = serde_json::from_str(old).expect("legacy SOC profile should load");
         assert!(state.history.is_empty());
         assert_eq!(state.average_incident_score(), 0);
