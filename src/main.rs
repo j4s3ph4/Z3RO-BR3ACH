@@ -124,11 +124,12 @@ struct App {
     daily: bool,
     should_quit: bool,
     dirty: bool,
+    save_on_exit: bool,
 }
 #[derive(PartialEq)]
 enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
 impl App {
-    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, dirty:false } }
+    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, dirty:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
         self.daily = daily;
         self.question_index = 0;
@@ -186,7 +187,7 @@ fn save_profile(profile: &Profile, path: &PathBuf, pass: &str) -> Result<()> {
     OsRng.fill_bytes(&mut salt); OsRng.fill_bytes(&mut nonce);
     let mut key = [0u8;32];
     Argon2::default().hash_password_into(pass.as_bytes(), &salt, &mut key).context("key derivation failed")?;
-    let cipher = XChaCha20Poly1305::new((&key).into());
+    let cipher = XChaCha20Poly1305::new_from_slice(&key).map_err(|_| anyhow!("invalid encryption key"))?;
     let plain = serde_json::to_vec(profile)?;
     let encrypted = cipher.encrypt(XNonce::from_slice(&nonce), plain.as_ref()).map_err(|_| anyhow!("encryption failed"))?;
     key.fill(0);
@@ -287,7 +288,7 @@ fn run_tui(mut app: App) -> Result<App> {
                                 2 => app.begin_mission(true),
                                 3 => app.screen=Screen::Profile,
                                 4 => app.screen=Screen::Board,
-                                5 => {app.should_quit=true;}
+                                5 => {app.save_on_exit=true; app.should_quit=true;}
                                 6 => app.screen=Screen::ConfirmWipe,
                                 _ => app.should_quit=true,
                             },
@@ -338,7 +339,7 @@ fn main() -> Result<()> {
         if !codename.trim().is_empty() { profile.codename=codename.trim().chars().take(20).collect::<String>().to_uppercase(); }
     }
     let app=run_tui(App::new(profile))?;
-    if app.dirty || !save_path.exists() {
+    if app.save_on_exit {
         let pass=rpassword::prompt_password("Set vault passphrase (minimum 12 characters; blank skips save): ")?;
         if pass.len()>=12 { save_profile(&app.profile,&save_path,&pass)?; println!("Encrypted profile saved locally."); }
         else { println!("Session ended. Save skipped."); }
