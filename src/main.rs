@@ -81,36 +81,60 @@ fn q(prompt: &'static str, a: [&'static str;3], correct: usize, lesson: &'static
 }
 fn missions() -> Vec<Mission> {
     vec![
-        Mission { title:"SIGNAL CHECK", brief:"Review the information your public posts reveal.", track:0, questions:[
-            q("A photo shows a street sign, gym logo and timestamp. What leaked?",["Only image quality","Location and routine clues","Nothing"],1,"Check backgrounds, metadata and recurring routines before sharing."),
-            q("A stranger asks for your one-time login code. Best response?",["Share it if they sound official","Never share it; verify through a known channel","Post it publicly"],1,"Authentication codes are secrets. Never disclose them.") ]},
-        Mission { title:"CREDENTIAL RESET", brief:"Respond to an unexpected account security alert.", track:1, questions:[
-            q("A login alert appears that you did not initiate. First action?",["Ignore it","Use the official app/site to secure the account","Reply with your password"],1,"Use a trusted route, change credentials and revoke unknown sessions."),
-            q("Which password habit is strongest?",["Reuse one complex password","Unique long passwords in a manager","Use your birthday"],1,"Unique credentials reduce the impact of password reuse.") ]},
-        Mission { title:"CLEAN DEVICE", brief:"Reduce unnecessary permissions and device exposure.", track:2, questions:[
-            q("An app requests unrelated contacts, mic and location access. Choose:",["Grant everything","Deny unnecessary permissions","Disable the screen lock"],1,"Apply least privilege and review permissions periodically."),
-            q("A device update fixes security issues. Best habit?",["Install trusted updates promptly","Ignore updates forever","Use random update files"],0,"Install updates from official system and app channels.") ]},
-        Mission { title:"SAFE ROUTE", brief:"Choose a calm, safety-first response to a concerning situation.", track:3, questions:[
-            q("You feel unsafe while travelling. Priority?",["Confront the person","Move to a staffed public place and contact trusted help","Enter an isolated area"],1,"Prioritize distance, visibility and trusted assistance; avoid escalation."),
-            q("Your plans change and nobody knows where you are. Best practice?",["Keep it secret","Tell a trusted contact your revised plan","Post sensitive details publicly"],1,"Share check-in details privately with someone you trust.") ]},
-        Mission { title:"TRUST BOUNDARY", brief:"Recognize manipulation and protect account secrets.", track:1, questions:[
-            q("An urgent caller demands a recovery phrase. You should:",["Read it out","End contact and verify independently","Send a screenshot"],1,"Never share recovery phrases; verify requests through official channels."),
-            q("An unexpected attachment asks to enable macros. Choose:",["Enable macros","Do not enable; report or delete it","Rename the file"],1,"Unexpected active content is a common malware delivery route.") ]},
-        Mission { title:"FIELD REVIEW", brief:"Make safer choices about public information.", track:0, questions:[
-            q("A post reveals your home, commute and daily schedule. Best fix?",["Leave it public","Remove identifying detail and limit audience","Add more detail"],1,"Reduce public exposure of location and predictable routines."),
-            q("A photo contains document details in the background. Before posting:",["Crop or retake it","Hope nobody notices","Add a location tag"],0,"Inspect the entire frame for accidental disclosures.") ]},
-        Mission { title:"DEVICE RECOVERY", brief:"Limit exposure after losing a device.", track:2, questions:[
-            q("Your phone is missing. What reduces account exposure?",["Wait a week","Use official lost-device controls and revoke sessions","Post the unlock PIN"],1,"Lock the device, contact your provider if needed and review account sessions."),
-            q("What protects data if a device is lost?",["No screen lock","Strong screen lock and device encryption","A note with passwords"],1,"Use a strong screen lock and built-in device encryption.") ]},
-        Mission { title:"CHECK-IN", brief:"Use trusted communication and sensible safety planning.", track:3, questions:[
-            q("A planned check-in is missed. Sensible response?",["Assume the worst and confront someone","Contact the person through agreed channels and follow the safety plan","Publish their details"],1,"Use agreed check-in procedures and appropriate trusted support."),
-            q("You find a suspicious unattended package. You should:",["Touch and inspect it","Keep distance and alert staff or authorities","Move it"],1,"Do not touch suspicious items; move away and notify responsible people.") ]},
-        Mission { title:"LINK INSPECTION", brief:"Handle unexpected messages and suspicious links.", track:1, questions:[
-            q("A delivery text links to an unfamiliar payment page. Best action?",["Enter card details","Check delivery status through the official site/app","Forward it widely"],1,"Navigate independently to the known official service."),
-            q("A QR code promises a prize but has no clear source. Choose:",["Scan immediately","Verify the source and destination first","Share it"],1,"Treat unsolicited QR codes like unknown links.") ]},
-        Mission { title:"GHOST PROTOCOL", brief:"Complete a final review of privacy, devices and personal safety.", track:0, questions:[
-            q("Before leaving a shared computer, what should you do?",["Leave accounts open","Sign out and ensure no credentials were saved","Share your session"],1,"Sign out, close private sessions and avoid saving secrets on shared devices."),
-            q("Which approach best describes good operational security?",["One dramatic trick","Small, consistent habits that reduce unnecessary exposure","Trust every request"],1,"Good OPSEC is risk-aware routine, not secrecy theatre.") ]}
+        Mission { title:"ASHES ON THE BORDER", brief:"Help displaced families reach a verified civilian support point.", track:0, questions:[
+            q("A family receives conflicting evacuation messages. What should you do?",["Verify updates with trusted humanitarian channels","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A volunteer asks you to publish names and locations of families. Best response?",["Ignore the request","Do not publish sensitive identities or locations","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE MINISTRY OF TRUTH", brief:"Trace a fabricated public notice without amplifying it.", track:1, questions:[
+            q("A viral notice claims a shelter is closed. First step?",["Check the shelter or trusted aid channel directly","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("How should you share a correction?",["Ignore the request","Share the verified correction with context, not the false post","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"PAPER CITIZENS", brief:"Protect people whose identities were exposed in a leaked registry.", track:0, questions:[
+            q("A leaked registry contains home addresses. What is the priority?",["Avoid copying or redistributing it; alert a trusted protection team","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A reporter requests the raw file. Best response?",["Ignore the request","Preserve evidence securely and refer it to authorized investigators","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE BROKEN BROADCAST", brief:"Restore access to reliable public information during a communications outage.", track:1, questions:[
+            q("A dramatic audio clip has no verifiable source. What should you do?",["Treat it as unverified and seek independent confirmation","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A community radio operator asks for a safe update. What is appropriate?",["Ignore the request","Share concise verified safety information without speculation","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE LAST PARADE", brief:"Document abuses safely while protecting witnesses.", track:3, questions:[
+            q("A witness fears retaliation. What matters most?",["Obtain informed consent and minimize identifying details","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("You are asked to confront an armed official. Choose:",["Ignore the request","Avoid confrontation; prioritize safety and lawful reporting","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"DAWN WITHOUT A FÜHRER", brief:"Support a lawful civic transition and preserve public records.", track:2, questions:[
+            q("Officials offer a shortcut that destroys records. Your response?",["Preserve records and refer the matter to independent oversight","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("What makes a transition legitimate?",["Ignore the request","Civilian participation, due process and accountable institutions","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"WHITEOUT", brief:"Help a remote community navigate an information blackout.", track:0, questions:[
+            q("A community has only one unverified source of news. Best action?",["Cross-check through multiple trusted independent sources","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A local volunteer is pressured to reveal contacts. What should they do?",["Ignore the request","Do not disclose private contact lists; seek safe support","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE LOYALTY INDEX", brief:"Protect people targeted by an automated scoring system.", track:1, questions:[
+            q("A score is being used to deny essential aid. What is the priority?",["Document the decision process and seek independent review","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A spreadsheet of affected people is requested over an open channel. Choose:",["Ignore the request","Use a secure, authorized channel and minimize personal data","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"NAMES IN THE SNOW", brief:"Help families reconnect without exposing vulnerable identities.", track:3, questions:[
+            q("A missing-person list includes sensitive details. How should it be handled?",["Use an authorized tracing service with strict access controls","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A caller claims to be a relative but cannot verify identity. Best response?",["Ignore the request","Do not disclose details until identity is verified","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE UNPERSON ARCHIVE", brief:"Preserve evidence of erased records with a clear chain of custody.", track:2, questions:[
+            q("You find evidence of deleted public records. First action?",["Record provenance and preserve an unchanged copy securely","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("Someone suggests editing the original files to make them clearer. Choose:",["Ignore the request","Keep originals unchanged; document any analysis separately","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE GENERAL SECRETARY'S SILENCE", brief:"Counter coercive messaging with verified public-interest information.", track:1, questions:[
+            q("A deepfake appears to show a public official issuing an order. What now?",["Verify with independent sources before treating it as authentic","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A correction is ready but contains an unverified claim. Publish?",["Ignore the request","No; remove the unverified claim and state what is known","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"SPRING IS NOT A DECREE", brief:"Support community-led recovery and accountable institutions.", track:3, questions:[
+            q("A new authority demands loyalty pledges for basic services. Response?",["Support equal access and independent oversight","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("What is the safest way to collect community feedback?",["Ignore the request","Collect only necessary data, with consent and clear safeguards","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"GREY FRONTIER", brief:"Help civilians assess conflicting reports near a contested border.", track:0, questions:[
+            q("Two sources give different crossing information. What should families do?",["Use verified official humanitarian updates and avoid risky movement","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A map publicly marks a vulnerable group's gathering place. Choose:",["Ignore the request","Remove or restrict sensitive location details","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE PRICE OF WINTER", brief:"Help a community prepare for essential-service disruption.", track:2, questions:[
+            q("A rumor predicts an imminent utility shutdown. Best response?",["Verify with the service provider and trusted local channels","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A volunteer wants to share household-level vulnerability data publicly. Choose:",["Ignore the request","Keep personal vulnerability data private and share only aggregated needs","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE BORROWED FLAG", brief:"Identify impersonation and protect aid distribution from fraud.", track:1, questions:[
+            q("A message uses an aid agency logo but an unknown payment link. Best action?",["Contact the agency through its independently verified channel","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A caller asks for beneficiary records to speed up distribution. Choose:",["Ignore the request","Share records only with authorized staff through approved safeguards","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE LONG BROADCAST", brief:"Reduce the spread of coordinated disinformation during a crisis.", track:1, questions:[
+            q("A post urges people to retaliate against a named group. What should you do?",["Do not amplify it; report threats and share verified safety guidance","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("How do you respond to a misleading edited video?",["Ignore the request","Provide context and a reliable source without repeating harmful claims","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"THE INNER CIRCLE", brief:"Preserve evidence and avoid unlawful shortcuts under pressure.", track:2, questions:[
+            q("A superior orders you to destroy potentially relevant evidence. Response?",["Refuse, preserve the instruction where safe, and seek lawful oversight","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("A source offers stolen private messages unrelated to the case. Choose:",["Ignore the request","Do not collect unrelated private material; stay within the mandate","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"NO MORE IRON", brief:"Complete a civilian-led transition with transparency and accountability.", track:3, questions:[
+            q("A transition team asks who should decide the new constitution. Best answer?",["The people, through inclusive and lawful civic processes","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
+            q("The operation ends. What is the final responsibility?",["Ignore the request","Accountability, evidence preservation and a handover to civilian institutions","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]}
     ]
 }
 
@@ -272,7 +296,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
         }
         Screen::Profile => {
             let p=&app.profile;
-            let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/10\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
+            let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/18\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
             frame.render_widget(Paragraph::new(s).block(Block::default().borders(Borders::ALL).title(" OPERATOR DOSSIER ")),chunks[1]);
         }
         Screen::Board => {
@@ -280,7 +304,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             frame.render_widget(Paragraph::new(s).alignment(Alignment::Left).block(Block::default().borders(Borders::ALL).title(" OPERATOR SCORECARD ")),chunks[1]);
         }
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
-        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/10\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
+        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/18\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
     }
     let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   1-3 Answer   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
     frame.render_widget(footer,chunks[2]);
@@ -303,7 +327,7 @@ fn run_tui(mut app: App) -> Result<App> {
                             KeyCode::Up => app.selected=app.selected.saturating_sub(1),
                             KeyCode::Down => app.selected=(app.selected+1).min(MENU.len()-1),
                             KeyCode::Enter => match app.selected {
-                                0 => { if app.profile.campaign>=10 {app.profile.campaign=0;} app.begin_mission(false); }
+                                0 => { if app.profile.campaign>=18 {app.profile.campaign=0;} app.begin_mission(false); }
                                 1 => {app.screen=Screen::Tracks;app.selected=0;}
                                 2 => app.begin_mission(true),
                                 3 => app.screen=Screen::Profile,
@@ -389,8 +413,8 @@ mod tests {
     }
 
     #[test]
-    fn campaign_contains_ten_missions() {
-        assert_eq!(missions().len(), 10);
+    fn campaign_contains_eighteen_missions() {
+        assert_eq!(missions().len(), 18);
     }
 
     #[test]
