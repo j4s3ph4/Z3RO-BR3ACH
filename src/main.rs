@@ -174,7 +174,10 @@ impl App {
         }
     }
 }
-fn day_key() -> String {\n    (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400).to_string()\n}\nfn today_seed() -> u64 {
+fn day_key() -> String {
+    (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400).to_string()
+}
+fn today_seed() -> u64 {
     let s = format!("{:?}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() / 86_400);
     s.bytes().fold(0u64, |a,b| a.wrapping_mul(31).wrapping_add(b as u64))
 }
