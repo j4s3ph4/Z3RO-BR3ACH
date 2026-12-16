@@ -21,7 +21,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 - Interactive terminal UI with keyboard navigation and mission debriefs.
 - Three-season campaign framework, with six story chapters per season planned, alongside six training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
-- Authorized security-lab missions introducing Nmap for loopback service inventory and Ghidra for offline static analysis of supplied benign samples.
+- Defensive tool labs: Nmap, Ghidra, Wireshark, tcpdump, Semgrep, Trivy, OpenSSL, OWASP ZAP, SHA-256 utilities and YARA.
 - Military-inspired command-and-support curriculum: incident reporting, logistics accountability, safe medical handover, duty of care and after-action review.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
@@ -89,10 +89,18 @@ The **Command & logistics** track uses a military-style organizational setting w
 
 The optional **Authorized security labs** track introduces tools as defensive learning exercises:
 
+- **Wireshark / tcpdump:** analyze supplied PCAPs or narrowly scoped loopback traffic; treat captures as sensitive data.
+- **Semgrep:** review toy projects or authorized source code with static analysis and validate findings.
+- **Trivy:** scan owned toy projects and container images for dependency and configuration risks.
+- **OpenSSL:** inspect training certificates and understand certificate chains; never share private keys.
+- **OWASP ZAP:** use passive or baseline checks against a deliberately vulnerable local app you control.
+- **SHA-256 utilities:** compare file digests for integrity; a matching hash does not prove a file is safe.
+- **YARA:** test simple detection rules against benign offline samples; matches are leads, not verdicts.
+
 - **Nmap:** practice service inventory against `127.0.0.1` (your own loopback interface). Keep scans limited to systems you own or have explicit written authorization to assess. Do not scan public ranges or third-party networks as part of the game.
 - **Ghidra:** import a supplied benign training binary into an isolated project and perform static inspection. Record hashes, strings, functions, tool version and uncertainty. Do not execute unknown samples on your everyday device.
 
-The game does not run either tool or launch network scans itself. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation.
+The game does not execute these tools, capture traffic or launch scans itself. It teaches concepts and safe lab boundaries; install tools separately from their official project sources and follow their documentation. Keep all testing within systems and data you own or are explicitly authorized to assess.
 
 ## Profile vault
 
