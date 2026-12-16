@@ -1,8 +1,14 @@
 # Z3RO-BR3ACH — Grayman Ultimate
 
-**A professional, offline-first Rust terminal training game** for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
+**A professional, offline-first Rust terminal training game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
 
 > Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
+
+## Story: The Quiet Signal
+
+The full campaign narrative is in [STORYLINE.md](STORYLINE.md). You are a new analyst recruited by the fictional **Civic Signal Bureau**, a small public-interest team helping communities withstand a wave of digital manipulation called **The Quiet Signal**. The threat is not a supervillain or a single exploit: it is the accumulation of overshared personal details, reused credentials, unsafe devices, deceptive messages and poor safety habits.
+
+Across ten linked chapters, you earn trust by protecting people, verifying claims, reducing unnecessary exposure and helping the Bureau restore confidence. The central rule is simple: **observe carefully, disclose less, verify independently, and protect people first.** There are no real targets, intrusion mechanics or offensive operations.
 
 ## Rust edition
 
@@ -11,7 +17,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 ### Features
 
 - Interactive terminal UI with keyboard navigation and mission debriefs.
-- Ten-stage Grayman campaign and four training tracks.
+- Ten-stage campaign built around the *Quiet Signal* storyline and four training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
@@ -86,4 +92,4 @@ cargo build --release
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under **GNU GPL-3.0-only**. See [LICENSE](LICENSE) and the official [GPL version 3 text](https://www.gnu.org/licenses/gpl-3.0.html).
