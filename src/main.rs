@@ -405,6 +405,21 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn encrypted_vault_round_trip_and_rejects_wrong_passphrase() {
+        let path = std::env::temp_dir().join(format!("z3ro-breach-test-{}.vault", std::process::id()));
+        let mut profile = Profile::default();
+        profile.codename = "TEST OPERATOR".into();
+        profile.award(700);
+        save_profile(&profile, &path, "a long test passphrase").expect("save should succeed");
+        let restored = load_profile(&path, "a long test passphrase").expect("vault should unlock");
+        assert_eq!(restored.codename, "TEST OPERATOR");
+        assert_eq!(restored.rank, "SHADOW");
+        assert!(load_profile(&path, "incorrect passphrase").is_err());
+        let _ = fs::remove_file(path);
+    }
+
     #[test]
     fn daily_key_is_not_empty() {
         assert!(!day_key().is_empty());
