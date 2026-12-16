@@ -40,7 +40,7 @@ const MENU: &[&str] = &[
     "Panic wipe local data",
     "Quit without saving",
 ];
-const TRACKS: &[&str] = &["Privacy", "Cyber defense", "Digital hygiene", "Personal safety", "Authorized security labs"];
+const TRACKS: &[&str] = &["Privacy", "Cyber defense", "Digital hygiene", "Personal safety", "Authorized security labs", "Command & logistics"];
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Profile {
@@ -138,6 +138,18 @@ fn missions() -> Vec<Mission> {
         Mission { title:"NO MORE IRON", brief:"Complete a civilian-led transition with transparency and accountability.", track:3, questions:[
             q("A transition team asks who should decide the new constitution. Best answer?",["The people, through inclusive and lawful civic processes","Ignore the situation","Publish all details publicly"],0,"Prioritize verified information, informed consent and civilian safety."),
             q("The operation ends. What is the final responsibility?",["Ignore the request","Accountability, evidence preservation and a handover to civilian institutions","Publish all details publicly"],1,"Use proportionate, lawful processes and protect sensitive information.") ]},
+        Mission { title:"COMMAND NET // INCIDENT BRIEF", brief:"A fictional disaster-response headquarters receives conflicting reports. Build a concise, verified situation report for the duty officer.", track:5, questions:[
+            q("What belongs in a reliable situation report?",["Time, source, confidence, confirmed facts and unresolved gaps","Rumours presented as facts","Unverified personal details"],0,"Good command decisions depend on clear provenance, uncertainty and concise reporting."),
+            q("Two teams report conflicting information. What should the coordinator do?",["Choose the most dramatic account","Record the discrepancy and seek independent confirmation","Delete the reports"],1,"Preserve conflicting reports and resolve them through accountable verification.") ]},
+        Mission { title:"SUSTAINMENT // SUPPLY LEDGER", brief:"Coordinate water, food, batteries and essential medication for a fictional shelter. Prioritize needs, expiry dates and transparent allocation.", track:5, questions:[
+            q("A limited supply of drinking water arrives. What is the sound approach?",["Allocate by assessed need, track stock and communicate limits","Give it all to the loudest group","Hide the shortage"],0,"Logistics is accountable stewardship: needs, stock, safe handling and transparent decisions."),
+            q("A medicine shipment has unclear storage history. What should staff do?",["Distribute it anyway","Quarantine it and consult qualified medical/pharmacy staff","Guess whether it is safe"],1,"Medication safety requires qualified review; never improvise clinical decisions.") ]},
+        Mission { title:"MEDICAL SUPPORT // SAFE HANDOVER", brief:"A responder reports an injured civilian at a designated aid point. Coordinate a safe handover to qualified emergency medical personnel.", track:5, questions:[
+            q("What is the correct role for an untrained volunteer?",["Attempt an advanced procedure","Call qualified responders, follow dispatcher guidance and avoid exceeding training","Move the person unnecessarily"],1,"Provide only assistance within your training and follow qualified responder instructions."),
+            q("What information is useful in a handover?",["Observed condition, relevant timeline and actions taken, shared respectfully","Speculation and unrelated private details","A diagnosis you cannot verify"],0,"A concise factual handover supports continuity while respecting privacy.") ]},
+        Mission { title:"DUTY OF CARE // ACCOUNTABILITY", brief:"A supervisor requests an unsafe shortcut during a fictional relief operation. Apply lawful authority, safeguarding and escalation principles.", track:5, questions:[
+            q("A direction appears to endanger civilians or violate policy. What should you do?",["Follow it without question","Pause if safe, clarify, document and use the designated lawful escalation route","Conceal the concern"],1,"Professional discipline includes lawful orders, safeguarding and accountable escalation."),
+            q("What should a post-incident review prioritize?",["Learning, documented facts, corrective actions and support for affected people","Blame before evidence","Destroying records"],0,"After-action reviews improve systems through evidence, accountability and care.") ]},
         Mission { title:"LOOPBACK WATCH // NMAP", brief:"AUTHORIZED LAB ONLY // Inventory services on your own machine with Nmap; practice target: 127.0.0.1. Never scan public or third-party systems without written permission.", track:4, questions:[
             q("In this exercise, which target keeps the scan on your own device?",["127.0.0.1 (loopback)","A random public IP address","A neighbour’s router"],0,"Keep discovery within systems you own or have explicit written permission to assess."),
             q("What is the appropriate next step after identifying an unexpected local service?",["Attempt to break in immediately","Record the service, verify whether it is needed, and close or secure it through normal administration","Publish the host details online"],1,"Use results for defensive inventory and remediation; do not exploit services.") ]},
@@ -500,8 +512,8 @@ mod tests {
     }
 
     #[test]
-    fn campaign_contains_eighteen_missions() {
-        assert_eq!(missions().len(), 20);
+    fn campaign_contains_twenty_four_missions() {
+        assert_eq!(missions().len(), 24);
     }
 
     #[test]
