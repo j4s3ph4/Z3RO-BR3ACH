@@ -23,7 +23,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
 - Defensive tool labs: Nmap, Ghidra, Wireshark, tcpdump, Semgrep, Trivy, OpenSSL, OWASP ZAP, SHA-256 utilities and YARA.
 - Military-inspired command-and-support curriculum: incident reporting, logistics accountability, safe medical handover, duty of care and after-action review.
-- Playable offline SOC campaign with a three-incident queue, severity labels, analyst role selection, simulated endpoint containment, evidence timelines, scoring and after-action closure; no live network actions.
+- Playable offline SOC campaign with a three-incident queue, severity labels, analyst role selection, simulated endpoint containment, encrypted-profile incident history (last 20), per-incident scoring and after-action review; no live network actions.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
 - Offline-first operation: no account, telemetry, network connection or background service.
