@@ -395,31 +395,26 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" FIELD EXERCISE ")),chunks[1]);
         }
         Screen::Game => {
-            let g=&app.profile.game;
-            let mut lines=vec![
-                Line::from(Span::styled(g.title(),Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
-                Line::from(g.lesson()),
-                Line::from(""),
+            let g = &app.profile.game;
+            let view_height = chunks[1].height.saturating_sub(9) as usize;
+            let view_width = chunks[1].width.saturating_sub(4) as usize;
+            let mut lines = vec![
+                Line::from(Span::styled(g.title(), Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
+                Line::from(Span::styled("ASCII PSEUDO-3D FIELD VIEW // OPTICAL DEPTH SIMULATION", Style::default().fg(Color::DarkGray))),
             ];
-            for y in 0..GameState::HEIGHT {
-                let mut row=String::from("  ");
-                for x in 0..GameState::WIDTH {
-                    let ch=if x==g.x && y==g.y {'@'} else {g.tile(x,y)};
-                    row.push(ch);
-                    row.push(' ');
-                }
-                lines.push(Line::from(row));
+            for row in g.render_view(view_width, view_height) {
+                lines.push(Line::from(Span::styled(row, Style::default().fg(Color::Green))));
             }
-            lines.push(Line::from(""));
-            lines.push(Line::from("LEGEND @ YOU  # WALL  R INFO/RADIO  S KIT  W WATER  C PERSON  E SAFE POINT"));
-            lines.push(Line::from(format!("HEALTH {}%  STAMINA {}%  ALERT {}%  TRUST {}  EVIDENCE {}",g.health,g.stamina,g.alert,g.trust,g.evidence)));
-            lines.push(Line::from(format!("INVENTORY // {}",g.inventory())));
+            lines.push(Line::from(format!("HEALTH {}%  STAMINA {}%  ALERT {}%  TRUST {}  EVIDENCE {}", g.health, g.stamina, g.alert, g.trust, g.evidence)));
+            lines.push(Line::from(format!("INVENTORY // {}", g.inventory())));
             lines.push(Line::from(g.objective()));
-            lines.push(Line::from(Span::styled(g.message.clone(),Style::default().fg(Color::Yellow))));
-            lines.push(Line::from(Span::styled("FIELD NOTES:",Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD))));
-            for note in g.journal.iter().rev().take(2).rev() { lines.push(Line::from(note.as_str())); }
-            lines.push(Line::from("WASD/ARROWS MOVE  E INTERACT  Z REST  ESC HQ"));
-            frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" CIVILIAN RESILIENCE // FIELD SIMULATION ")),chunks[1]);
+            lines.push(Line::from(Span::styled(g.message.clone(), Style::default().fg(Color::Yellow))));
+            lines.push(Line::from("WASD/ARROWS MOVE + TURN  E INTERACT  Z REST  ESC HQ"));
+            frame.render_widget(
+                Paragraph::new(lines).wrap(Wrap { trim: false })
+                    .block(Block::default().borders(Borders::ALL).title(" GRAYMAN // PSEUDO-3D FIELD SIMULATION ")),
+                chunks[1],
+            );
         }
         Screen::Soc => {
             let s = &app.profile.soc;
