@@ -11,6 +11,10 @@ authors = ["f4lkN Studios"]
 name = "z3ro-breach"
 path = "src/main.rs"
 
+[[bin]]
+name = "ascii-preview"
+path = "src/bin/ascii_preview.rs"
+
 [dependencies]
 anyhow = "1.0"
 argon2 = "0.5"
