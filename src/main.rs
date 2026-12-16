@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 mod game;
+mod soc;
 use game::GameState;
+use soc::SocState;
 use anyhow::{anyhow, Context, Result};
 use argon2::Argon2;
 use chacha20poly1305::{
@@ -39,6 +41,7 @@ const MENU: &[&str] = &[
     "Save & exit",
     "Panic wipe local data",
     "Quit without saving",
+    "SOC // simulated incident response",
 ];
 const TRACKS: &[&str] = &["Privacy", "Cyber defense", "Digital hygiene", "Personal safety", "Authorized security labs", "Command & logistics"];
 
@@ -57,12 +60,14 @@ struct Profile {
     awards: Vec<String>,
     #[serde(default)]
     game: GameState,
+    #[serde(default)]
+    soc: SocState,
 }
 impl Default for Profile {
     fn default() -> Self {
         Self { codename: "GHOST".into(), xp: 0, level: 1, rank: "RECRUIT".into(),
             heat: 0, campaign: 0, missions: 0, completed: 0, streak: 0,
-            last_daily: String::new(), awards: vec![], game: GameState::default() }
+            last_daily: String::new(), awards: vec![], game: GameState::default(), soc: SocState::default() }
     }
 }
 impl Profile {
@@ -219,7 +224,7 @@ struct App {
     save_on_exit: bool,
 }
 #[derive(Clone, Copy, PartialEq)]
-enum Screen { Home, Tracks, Mission, Game, Profile, Board, ConfirmWipe, Done }
+enum Screen { Home, Tracks, Mission, Game, Soc, Profile, Board, ConfirmWipe, Done }
 impl App {
     fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, mission_index:0, campaign_mode:false, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
@@ -388,6 +393,17 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             lines.push(Line::from("WASD/ARROWS MOVE  E INTERACT  Z REST  ESC HQ"));
             frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" CIVILIAN RESILIENCE // FIELD SIMULATION ")),chunks[1]);
         }
+        Screen::Soc => {
+            let s = &app.profile.soc;
+            let status = if s.resolved { "INCIDENT CLOSED // AFTER-ACTION REVIEW COMPLETE" } else { "INCIDENT ACTIVE // TRAINING SIMULATION ONLY" };
+            let stage = ["1. Validate alert against the approved baseline","2. Isolate the simulated lab endpoint","3. Preserve timeline and evidence hashes","4. Close incident and assign lessons"];
+            let mut lines = vec![Line::from(Span::styled("SOC // VESPER TRAINING CELL",Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),Line::from(status),Line::from(format!("SCORE {} / 100   CONFIDENCE {}%   EVIDENCE {}%   CONTAINED {}",s.score,s.confidence,s.evidence,if s.contained{"YES"}else{"NO"})),Line::from("")];
+            for (i,item) in stage.iter().enumerate() { lines.push(Line::from(format!("{}{}",if s.step as usize==i && !s.resolved { "▶ " } else { "  " },item))); }
+            lines.push(Line::from("")); lines.push(Line::from("EVENT LOG:"));
+            for item in s.log.iter().rev().take(5).rev() { lines.push(Line::from(item.as_str())); }
+            lines.push(Line::from("")); lines.push(Line::from(if s.resolved { "R restart scenario  |  ESC headquarters" } else { "1 validate  2 contain  3 preserve  4 close  |  ESC headquarters" }));
+            frame.render_widget(Paragraph::new(lines).wrap(Wrap{trim:true}).block(Block::default().borders(Borders::ALL).title(" SIMULATED SECURITY OPERATIONS CENTER ")),chunks[1]);
+        }
         Screen::Profile => {
             let p=&app.profile;
             let s=format!("CODENAME      {}\nRANK          {}\nLEVEL         {}\nEXPERIENCE    {} XP\nCAMPAIGN      {}/5\nMISSIONS      {}/{}\nSTREAK        {}\nHEAT          {}/10\nAWARDS        {}\n\nAll progress remains on this device.",p.codename,p.rank,p.level,p.xp,p.campaign,p.completed,p.missions,p.streak,p.heat,if p.awards.is_empty(){"None".into()}else{p.awards.join(", ")});
@@ -428,6 +444,8 @@ fn run_tui(mut app: App) -> Result<App> {
                                 4 => app.screen=Screen::Board,
                                 5 => {app.save_on_exit=true; app.should_quit=true;}
                                 6 => app.screen=Screen::ConfirmWipe,
+                                7 => app.should_quit=true,
+                                8 => { app.profile.soc.reset(); app.screen=Screen::Soc; },
                                 _ => app.should_quit=true,
                             },
                             KeyCode::Char('q') => app.should_quit=true,
@@ -466,6 +484,15 @@ fn run_tui(mut app: App) -> Result<App> {
                             },
                             KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
                             _=>{}
+                        },
+                        Screen::Soc => match key.code {
+                            KeyCode::Char('1') => app.profile.soc.act(0),
+                            KeyCode::Char('2') => app.profile.soc.act(1),
+                            KeyCode::Char('3') => app.profile.soc.act(2),
+                            KeyCode::Char('4') => app.profile.soc.act(3),
+                            KeyCode::Char('r')|KeyCode::Char('R') if app.profile.soc.resolved => app.profile.soc.reset(),
+                            KeyCode::Esc => { app.screen=Screen::Home; app.selected=0; },
+                            _ => {}
                         },
                         Screen::Mission => match key.code {
                             KeyCode::Char('1')=>app.choose_answer(0),
