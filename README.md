@@ -4,11 +4,11 @@
 
 > Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
 
-## Story: The Quiet Signal
+## Story: The Black Veil Trilogy
 
-The full campaign narrative is in [STORYLINE.md](STORYLINE.md). You are a new analyst recruited by the fictional **Civic Signal Bureau**, a small public-interest team helping communities withstand a wave of digital manipulation called **The Quiet Signal**. The threat is not a supervillain or a single exploit: it is the accumulation of overshared personal details, reused credentials, unsafe devices, deceptive messages and poor safety habits.
+The full three-season narrative is in [STORYLINE.md](STORYLINE.md). You are **GHOST**, an elite operator in the fictional international **GRAYMAN Group**, a special-operations task force with a strict civilian-protection mandate. Across three seasons, the unit confronts a fictional fascist dictatorship, a Stalinist-style police state and a modern expansionist autocracy. Each regime is an invented antagonist archetype—not a portrayal of a real individual.
 
-Across ten linked chapters, you earn trust by protecting people, verifying claims, reducing unnecessary exposure and helping the Bureau restore confidence. The central rule is simple: **observe carefully, disclose less, verify independently, and protect people first.** There are no real targets, intrusion mechanics or offensive operations.
+The campaign is a military techno-thriller about resisting authoritarianism, protecting civilians, preserving evidence, countering propaganda and supporting lawful transitions. It does not glorify fascism or dictatorship. The player is never asked to carry out real-world attacks or operational violence.
 
 ## Rust edition
 
@@ -17,7 +17,7 @@ The primary game engine is Rust 2021 with a full-screen Ratatui interface and Cr
 ### Features
 
 - Interactive terminal UI with keyboard navigation and mission debriefs.
-- Ten-stage campaign built around the *Quiet Signal* storyline and four training tracks.
+- Three-season campaign framework, with six story chapters per season planned, alongside four training tracks.
 - Privacy, defensive cyber, digital hygiene and personal safety scenarios.
 - XP, ranks, levels, streaks and campaign awards.
 - Daily challenge with one attempt per local day.
