@@ -30,6 +30,8 @@ pub struct GameState {
     pub journal: Vec<String>,
     #[serde(default)]
     pub steps: u32,
+    #[serde(default)]
+    pub facing: u8,
 }
 
 fn default_hundred() -> u8 { 100 }
@@ -41,7 +43,7 @@ impl Default for GameState {
             radio_fixed: false, completed: false,
             message: "Welcome to Vesper. Check your objectives and explore.".into(),
             stage: 0, health: 100, stamina: 100, trust: 50, evidence: 0,
-            water: 0, inventory: Vec::new(), journal: vec![
+            water: 0, inventory: Vec::new(), facing: 0, journal: vec![
                 "FIELD GUIDE: Keep a charged phone, water, essential medication, copies of key documents, and a family contact plan.".into()
             ], steps: 0,
         }
@@ -98,6 +100,9 @@ impl GameState {
         if self.stamina == 0 {
             self.message = "You are exhausted. Rest with Z before moving.".into();
             return;
+        }
+        if dx != 0 || dy != 0 {
+            self.facing = match (dx, dy) { (0, -1) => 0, (1, 0) => 1, (0, 1) => 2, (-1, 0) => 3, _ => self.facing };
         }
         let nx = self.x as isize + dx;
         let ny = self.y as isize + dy;
@@ -197,6 +202,58 @@ impl GameState {
             'E' => self.message = "Support point unavailable: complete the local objectives and confirm reliable communications first.".into(),
             _ => self.message = "No interaction here. Explore the map and look for marked points of interest.".into(),
         }
+    }
+
+    /// Render a lightweight pseudo-3D ASCII view from the operator's position.
+    /// This is a visual projection of the existing safe, tile-based campaign map.
+    pub fn render_view(&self, width: usize, height: usize) -> Vec<String> {
+        let width = width.clamp(32, 100);
+        let height = height.clamp(10, 30);
+        let mut canvas = vec![vec![' '; width]; height];
+        let cx = width / 2;
+        let horizon = height / 3;
+        let forward = [(0isize, -1isize), (1, 0), (0, 1), (-1, 0)][self.facing as usize % 4];
+        let right = [(-1isize, 0isize), (0, -1), (1, 0), (0, 1)][self.facing as usize % 4];
+
+        // Perspective ceiling and floor rails create a receding corridor.
+        for y in 0..height {
+            let depth = if y < horizon { horizon.saturating_sub(y) + 1 } else { y - horizon + 1 };
+            let half = (width / 2).saturating_sub((depth * width / (height * 3)).min(width / 2 - 2));
+            let left = cx.saturating_sub(half);
+            let right_edge = (cx + half).min(width - 1);
+            if y < horizon {
+                for x in left..=right_edge {
+                    if y == 0 || x == left || x == right_edge { canvas[y][x] = '#'; }
+                }
+            } else {
+                for x in left..=right_edge {
+                    if x == left || x == right_edge { canvas[y][x] = if (x + y) % 2 == 0 { '/' } else { '\\' }; }
+                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if (x - cx).abs_diff(0) % 7 == 0 { '.' } else { '·' }; }
+                }
+            }
+        }
+
+        // Project nearby map features into the view. Depth controls apparent size.
+        for map_y in 0..Self::HEIGHT {
+            for map_x in 0..Self::WIDTH {
+                let dx = map_x as isize - self.x as isize;
+                let dy = map_y as isize - self.y as isize;
+                let depth = dx * forward.0 + dy * forward.1;
+                let lateral = dx * right.0 + dy * right.1;
+                if depth <= 0 || depth > 8 { continue; }
+                let screen_x = (cx as isize + lateral * (width as isize / 3) / depth).clamp(1, width as isize - 2) as usize;
+                let screen_y = (horizon + (height / 3) / depth as usize).min(height - 2);
+                let tile = self.tile(map_x, map_y);
+                let glyph = match tile { '#' => '▓', 'R' => '◈', 'S' => '▣', 'W' => '≈', 'C' => '♙', 'E' => '▤', _ => continue };
+                canvas[screen_y][screen_x] = glyph;
+                if depth <= 3 && screen_x + 1 < width { canvas[screen_y][screen_x + 1] = if tile == '#' { '▓' } else { tile }; }
+            }
+        }
+
+        let direction = ["NORTH", "EAST", "SOUTH", "WEST"][self.facing as usize % 4];
+        let label = format!("  VIEW // {direction}  POS {:02},{:02}  DEPTH PROJECTION", self.x, self.y);
+        for (i, ch) in label.chars().take(width.saturating_sub(2)).enumerate() { canvas[1][i + 1] = ch; }
+        canvas.into_iter().map(|row| row.into_iter().collect()).collect()
     }
 
     pub fn inventory(&self) -> String {
