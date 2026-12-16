@@ -1,8 +1,20 @@
 # Z3RO-BR3ACH — Grayman Ultimate
 
-**An offline-first Rust civilian resilience campaign game** by f4lkN Studios for privacy awareness, defensive cybersecurity, digital hygiene and everyday personal safety.
+**An offline-first, cross-platform Rust terminal game by f4lkN Studios**, combining a fictional command-and-support campaign with civilian resilience, privacy education and defensive cybersecurity training.
 
-> Fictional educational scenarios only. This project does not perform real-world intrusion, credential attacks, surveillance, physical evasion, network operations or unauthorized testing.
+Z3RO-BR3ACH places players in the role of GHOST, a member of the fictional GRAYMAN Group. Through an explorable campaign and a simulated Security Operations Center, players practise verifying information, safeguarding identities, coordinating civilian support, documenting incidents and preserving evidence.
+
+**Core features**
+- Five-stage top-down civilian-resilience campaign with exploration, supplies, support objectives and progression.
+- Six learning tracks covering privacy, defensive cyber, digital hygiene, personal safety, authorized security labs, and command and logistics.
+- Offline SOC simulation with three fictional incidents, severity ratings, analyst roles, ordered response stages and scoring.
+- Encrypted local operator profile, XP, ranks, daily challenges and campaign awards.
+- Defensive learning labs using synthetic or explicitly authorized material; no live scans or external connections.
+- Keyboard-driven Ratatui interface for Linux, Android/Termux and other supported Rust platforms.
+
+**Privacy and safety:** no telemetry, accounts, background services or live network operations. All SOC alerts and endpoint actions are simulated. The game emphasizes civilian protection, lawful reporting, responsible security learning and accountable support.
+
+**License:** GNU General Public License v3.0 only (**GPL-3.0-only**). Created by **f4lkN Studios**.
 
 ## Story: The Black Veil Trilogy
 
