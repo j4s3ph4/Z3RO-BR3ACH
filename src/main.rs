@@ -130,6 +130,11 @@ enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
 impl App {
     fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
+        if daily && self.profile.last_daily == day_key() {
+            self.feedback = "DAILY CHALLENGE ALREADY COMPLETED // RETURN TOMORROW".into();
+            self.screen = Screen::Done;
+            return;
+        }
         self.daily = daily;
         self.question_index = 0;
         self.correct = 0;
