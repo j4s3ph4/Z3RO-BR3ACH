@@ -65,16 +65,6 @@ impl GameState {
         }
     }
 
-    pub fn lesson(&self) -> &'static str {
-        match self.stage {
-            0 => "LESSON: verify evacuation information, protect identities, and help people move together.",
-            1 => "LESSON: avoid moving floodwater, isolate electrical hazards, and follow local emergency guidance.",
-            2 => "LESSON: prepare backup light, power, medication, water, and a family communications plan.",
-            3 => "LESSON: follow official fire warnings, prepare to leave early, and never re-enter an evacuation zone.",
-            _ => "LESSON: check source, date, location and corroboration before sharing urgent claims.",
-        }
-    }
-
     fn object_at(&self, x: usize, y: usize) -> char {
         match self.stage {
             0 => match (x,y) { (8,1) => 'R', (2,5) => 'S', (9,5) => 'C', (10,1) => 'E', _ => '.' },
@@ -216,19 +206,19 @@ impl GameState {
         let right = [(-1isize, 0isize), (0, -1), (1, 0), (0, 1)][self.facing as usize % 4];
 
         // Perspective ceiling and floor rails create a receding corridor.
-        for y in 0..height {
+        for (y, row) in canvas.iter_mut().enumerate() {
             let depth = if y < horizon { horizon.saturating_sub(y) + 1 } else { y - horizon + 1 };
             let half = (width / 2).saturating_sub((depth * width / (height * 3)).min(width / 2 - 2));
             let left = cx.saturating_sub(half);
             let right_edge = (cx + half).min(width - 1);
             if y < horizon {
-                for x in left..=right_edge {
-                    if y == 0 || x == left || x == right_edge { canvas[y][x] = '#'; }
+                for (x, cell) in row.iter_mut().enumerate().take(right_edge + 1).skip(left) {
+                    if y == 0 || x == left || x == right_edge { *cell = '#'; }
                 }
             } else {
-                for x in left..=right_edge {
-                    if x == left || x == right_edge { canvas[y][x] = if (x + y) % 2 == 0 { '/' } else { '\\' }; }
-                    else if y == horizon || (y - horizon) % 3 == 0 { canvas[y][x] = if x.abs_diff(cx) % 7 == 0 { '+' } else { '.' }; }
+                for (x, cell) in row.iter_mut().enumerate().take(right_edge + 1).skip(left) {
+                    if x == left || x == right_edge { *cell = if (x + y) % 2 == 0 { '/' } else { '\\' }; }
+                    else if y == horizon || (y - horizon) % 3 == 0 { *cell = if x.abs_diff(cx) % 7 == 0 { '+' } else { '.' }; }
                 }
             }
         }
