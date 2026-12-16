@@ -78,4 +78,4 @@ Please report vulnerabilities privately to the repository maintainer. Do not com
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GNU GPL version 3 only (GPL-3.0-only). See [LICENSE](LICENSE) and the official [GPLv3 text](https://www.gnu.org/licenses/gpl-3.0.html).
