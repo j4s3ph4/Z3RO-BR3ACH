@@ -398,7 +398,7 @@ fn draw(frame: &mut Frame<'_>, app: &App) {
             frame.render_widget(Paragraph::new(s).alignment(Alignment::Left).block(Block::default().borders(Borders::ALL).title(" OPERATOR SCORECARD ")),chunks[1]);
         }
         Screen::ConfirmWipe => frame.render_widget(Paragraph::new("PANIC WIPE\n\nPress Y to remove the local encrypted profile.\nPress any other key to cancel.\n\nDeletion is not guaranteed forensic erasure on flash storage, snapshots or backups.").block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::Red))),chunks[1]),
-        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/20\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
+        Screen::Done => frame.render_widget(Paragraph::new(format!("{}\n\nCampaign progress: {}/32\n\nPress ENTER to return to HQ.",app.feedback,app.profile.campaign)).alignment(Alignment::Center).block(Block::default().borders(Borders::ALL).title(" DEBRIEF ")),chunks[1]),
     }
     let footer=Paragraph::new(" ↑/↓ Navigate   ENTER Select   WASD Move   E Interact   Z Rest   ESC Back   Q Quit ").style(Style::default().fg(Color::Black).bg(Color::Green)).alignment(Alignment::Center);
     frame.render_widget(footer,chunks[2]);
