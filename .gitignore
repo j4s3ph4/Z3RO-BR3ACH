@@ -15,3 +15,5 @@ local-profile/
 *.enc
 *.tmp
 .env
+
+target/
