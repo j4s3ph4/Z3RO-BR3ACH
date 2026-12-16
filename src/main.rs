@@ -119,6 +119,8 @@ struct App {
     screen: Screen,
     selected: usize,
     question_index: usize,
+    mission_index: usize,
+    campaign_mode: bool,
     correct: u8,
     feedback: String,
     daily: bool,
@@ -128,7 +130,7 @@ struct App {
 #[derive(PartialEq)]
 enum Screen { Home, Tracks, Mission, Profile, Board, ConfirmWipe, Done }
 impl App {
-    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
+    fn new(profile: Profile) -> Self { Self { profile, screen:Screen::Home, selected:0, question_index:0, mission_index:0, campaign_mode:false, correct:0, feedback:String::new(), daily:false, should_quit:false, save_on_exit:false } }
     fn begin_mission(&mut self, daily: bool) {
         if daily && self.profile.last_daily == day_key() {
             self.feedback = "DAILY CHALLENGE ALREADY COMPLETED // RETURN TOMORROW".into();
@@ -136,6 +138,17 @@ impl App {
             return;
         }
         self.daily = daily;
+        self.campaign_mode = !daily;
+        self.mission_index = if daily { (today_seed() as usize) % missions().len() } else { self.profile.campaign.min(missions().len()-1) };
+        self.question_index = 0;
+        self.correct = 0;
+        self.feedback.clear();
+        self.screen = Screen::Mission;
+    }
+    fn begin_training(&mut self, mission_index: usize) {
+        self.daily = false;
+        self.campaign_mode = false;
+        self.mission_index = mission_index;
         self.question_index = 0;
         self.correct = 0;
         self.feedback.clear();
@@ -143,7 +156,7 @@ impl App {
     }
     fn choose_answer(&mut self, choice: usize) {
         let list = missions();
-        let idx = if self.daily { (today_seed() as usize) % list.len() } else { self.profile.campaign.min(list.len()-1) };
+        let idx = self.mission_index.min(list.len()-1);
         let question = &list[idx].questions[self.question_index];
         if choice == question.correct {
             self.correct += 1;
@@ -244,7 +257,7 @@ fn draw(frame: &mut Frame, app: &App) {
             let mut state=ListState::default(); state.select(Some(app.selected)); frame.render_stateful_widget(list,chunks[1],&mut state);
         }
         Screen::Mission => {
-            let all=missions(); let idx=if app.daily {(today_seed() as usize)%all.len()} else {app.profile.campaign.min(all.len()-1)};
+            let all=missions(); let idx=app.mission_index.min(all.len()-1);
             let m=&all[idx]; let q=&m.questions[app.question_index];
             let lines=vec![
                 Line::from(Span::styled(format!("MISSION // {}",m.title),Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))),
@@ -305,7 +318,7 @@ fn run_tui(mut app: App) -> Result<App> {
                         Screen::Tracks => match key.code {
                             KeyCode::Up=>app.selected=app.selected.saturating_sub(1),
                             KeyCode::Down=>app.selected=(app.selected+1).min(TRACKS.len()-1),
-                            KeyCode::Enter=>{let track=app.selected; let all=missions(); let found=all.iter().position(|m|m.track==track).unwrap_or(0); app.profile.campaign=found; app.begin_mission(false);},
+                            KeyCode::Enter=>{let track=app.selected; let all=missions(); let found=all.iter().position(|m|m.track==track).unwrap_or(0); app.begin_training(found);},
                             KeyCode::Esc=>{app.screen=Screen::Home;app.selected=0;},
                             _=>{}
                         },
